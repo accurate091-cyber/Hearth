@@ -1,4 +1,4 @@
-import { supabase, DIARY_IMAGE_BUCKET } from './supabase';
+import { supabase, DIARY_IMAGE_BUCKET, isSupabaseConfigured } from './supabase';
 
 /**
  * บันทึกไดอารี่ลงตาราง diary_entries
@@ -98,4 +98,32 @@ export async function saveDiaryEntry(entryData, profileId = null) {
   }
 
   return { entry, savedImages };
+}
+
+/**
+ * ดึงบันทึกความรู้สึกย้อนหลังสำหรับหน้ารีแคป
+ * @param {number} days - จำนวนวันย้อนหลัง (ค่าเริ่มต้น 30 วัน)
+ */
+export async function fetchDiaryEntries(days = 30) {
+  if (!isSupabaseConfigured) {
+    return [];
+  }
+
+  const fromDate = new Date();
+  fromDate.setDate(fromDate.getDate() - days);
+  const fromIso = fromDate.toISOString().split('T')[0];
+
+  const { data, error } = await supabase
+    .from('diary_entries')
+    .select('id, entry_date, mode, mood_key, mood_score, tags, content, created_at')
+    .gte('entry_date', fromIso)
+    .order('entry_date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error fetching diary entries:', error.message);
+    throw error;
+  }
+
+  return data || [];
 }
