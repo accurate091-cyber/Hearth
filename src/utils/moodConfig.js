@@ -141,12 +141,23 @@ export const MOOD_OPTIONS = [
   },
 ];
 
+export const MOOD_MAP = Object.fromEntries(
+  MOOD_OPTIONS.map((mood) => [mood.key, mood])
+);
+
+// เผื่อมี entry เก่าจากรอบก่อนที่ยังใช้คีย์เดิม
+MOOD_MAP.happy = MOOD_MAP.warm;
+MOOD_MAP.okay = MOOD_MAP.indescribable;
+MOOD_MAP.tired = MOOD_MAP.drained;
+MOOD_MAP.stressed = MOOD_MAP.scattered;
+MOOD_MAP.sad = MOOD_MAP.melancholy;
+
 export const DEFAULT_TAGS = [
   '#เศร้าแบบไม่มีเหตุผล',
   '#โฟกัสไม่อยู่',
   '#หัวตื้อ',
   '#เบลอ',
-  '#คิดไม่อยอก',
+  '#คิดไม่ออก',
   '#ใจลอย',
   '#แบตใจหมด',
   '#ล้าสะสม',
