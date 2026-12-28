@@ -1,0 +1,7 @@
+import { useState } from 'react';
+import ImageDropzone from './ImageDropzone';
+
+const [images, setImages] = useState([]);
+
+// ในส่วน JSX
+<ImageDropzone images={images} onChange={setImages} maxImages={4} />
