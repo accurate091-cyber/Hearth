@@ -10,6 +10,20 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      window.addEventListener('error', function (e) {
+        document.body.innerHTML =
+          '<pre style="padding:16px;color:#991b1b;background:#fef2f2;white-space:pre-wrap;font-size:13px;">ERROR: ' +
+          (e.message || e) +
+          '</pre>';
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        document.body.innerHTML =
+          '<pre style="padding:16px;color:#991b1b;background:#fef2f2;white-space:pre-wrap;font-size:13px;">PROMISE: ' +
+          (e.reason && e.reason.message ? e.reason.message : e.reason) +
+          '</pre>';
+      });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
