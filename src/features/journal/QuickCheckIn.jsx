@@ -111,16 +111,27 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 sm:p-7 shadow-sm"
+      style={{
+        backgroundColor: 'var(--hearth-surface)',
+        borderColor: 'var(--hearth-border)',
+        color: 'var(--hearth-text)',
+      }}
+      className="space-y-6 rounded-3xl border p-5 sm:p-7 shadow-sm transition-colors"
     >
       {/* หัวข้อ & เลือกวันที่ */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#3A322A] dark:text-[#F0EAE1] flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C89B6E]" />
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Sparkles
+              className="w-4 h-4"
+              style={{ color: 'var(--hearth-accent)' }}
+            />
             เช็กอินความรู้สึกไวๆ
           </h2>
-          <p className="text-xs text-[#8C7F72] mt-0.5">
+          <p
+            className="text-xs mt-0.5"
+            style={{ color: 'var(--hearth-muted)' }}
+          >
             เลือกได้หลายอารมณ์พร้อมกัน สลับหมวดแล้วที่เลือกไว้ไม่หาย
           </p>
         </div>
@@ -129,14 +140,19 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
           type="date"
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
-          className="rounded-xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FAF7F2] dark:bg-[#2A2520] px-3 py-1.5 text-sm text-[#4A4036] dark:text-[#E8E2D9] focus:outline-none focus:border-[#C89B6E]"
+          style={{
+            backgroundColor: 'var(--hearth-surface-soft)',
+            borderColor: 'var(--hearth-border)',
+            color: 'var(--hearth-text)',
+          }}
+          className="rounded-xl border px-3 py-1.5 text-sm focus:outline-none"
         />
       </div>
 
       {/* เลือกอารมณ์เชิงลึก (เลือกได้หลายอัน) */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
+          <label className="text-sm font-medium">
             ตอนนี้ใจเป็นแบบไหน? (เลือกได้หลายอัน)
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -147,11 +163,21 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
                   key={group.id}
                   type="button"
                   onClick={() => setActiveGroup(group.id)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                  style={
                     active
-                      ? 'bg-[#6E5641] border-[#6E5641] text-[#FFFDF9]'
-                      : 'bg-transparent border-[#E0D8CC] dark:border-[#3D362E] text-[#7A6E62] dark:text-[#B5ABA0] hover:border-[#C89B6E]'
-                  }`}
+                      ? {
+                          background:
+                            'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+                          borderColor: 'transparent',
+                          color: '#FFFFFF',
+                        }
+                      : {
+                          backgroundColor: 'transparent',
+                          borderColor: 'var(--hearth-border)',
+                          color: 'var(--hearth-muted)',
+                        }
+                  }
+                  className="px-2.5 py-1 rounded-full text-[11px] font-medium border transition"
                 >
                   {group.label}
                 </button>
@@ -162,15 +188,28 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
 
         {/* แถบสรุปอารมณ์ที่เลือกไว้ (ค้างไว้ตลอดแม้สลับหมวด) */}
         {selectedMoodObjects.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FAF7F2]/80 dark:bg-[#26221E] px-3 py-2">
-            <span className="text-[11px] font-medium text-[#8C7F72]">
+          <div
+            style={{
+              backgroundColor: 'var(--hearth-surface-soft)',
+              borderColor: 'var(--hearth-border)',
+            }}
+            className="flex flex-wrap items-center gap-2 rounded-2xl border px-3 py-2"
+          >
+            <span
+              className="text-[11px] font-medium"
+              style={{ color: 'var(--hearth-muted)' }}
+            >
               เลือกไว้ ({selectedMoodObjects.length}):
             </span>
             {selectedMoodObjects.map((mood) => (
               <span
                 key={mood.key}
-                style={{ borderColor: mood.color }}
-                className="inline-flex items-center gap-1 rounded-full border bg-[#FFFDF9] dark:bg-[#1F1B18] px-2.5 py-0.5 text-xs font-medium text-[#3A322A] dark:text-[#F0EAE1]"
+                style={{
+                  borderColor: mood.color,
+                  backgroundColor: 'var(--hearth-surface)',
+                  color: 'var(--hearth-text)',
+                }}
+                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium"
               >
                 <span>{mood.emoji}</span>
                 <span>{mood.shortLabel}</span>
@@ -179,7 +218,7 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
                     type="button"
                     onClick={() => removeMood(mood.key)}
                     aria-label={`เอา ${mood.shortLabel} ออก`}
-                    className="ml-0.5 text-[#9C9083] hover:text-[#C94A4A] transition"
+                    className="ml-0.5 opacity-60 hover:opacity-100 hover:text-rose-500 transition"
                   >
                     <X className="w-3 h-3" />
                   </button>
@@ -198,27 +237,31 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
                 type="button"
                 onClick={() => toggleMood(mood)}
                 style={{
-                  borderColor: isSelected ? mood.color : undefined,
-                  backgroundColor: isSelected ? mood.bgSoft : undefined,
+                  borderColor: isSelected
+                    ? 'var(--hearth-accent)'
+                    : 'var(--hearth-border)',
+                  backgroundColor: isSelected
+                    ? 'var(--hearth-surface-soft)'
+                    : 'var(--hearth-bg)',
+                  color: 'var(--hearth-text)',
                 }}
                 className={`relative flex flex-col items-center gap-1 rounded-2xl border p-3 transition text-center ${
-                  isSelected
-                    ? 'ring-2 ring-offset-1 ring-[#C89B6E]/30 dark:bg-opacity-20'
-                    : 'border-[#E6DFD3] dark:border-[#363029] bg-[#FAF7F2]/60 dark:bg-[#26221E] hover:border-[#C89B6E]'
+                  isSelected ? 'ring-2 ring-[#A986F7]/30' : 'hover:opacity-90'
                 }`}
               >
                 {isSelected && (
                   <span
-                    style={{ backgroundColor: mood.color }}
+                    style={{
+                      background:
+                        'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+                    }}
                     className="absolute top-2 right-2 w-4 h-4 rounded-full flex items-center justify-center text-white"
                   >
                     <Check className="w-2.5 h-2.5" />
                   </span>
                 )}
                 <span className="text-2xl">{mood.emoji}</span>
-                <span className="text-xs font-medium text-[#4A4036] dark:text-[#EAE3D9]">
-                  {mood.shortLabel}
-                </span>
+                <span className="text-xs font-medium">{mood.shortLabel}</span>
               </button>
             );
           })}
@@ -227,8 +270,12 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
         {/* คำอธิบายเฉดอารมณ์หลักที่เลือก */}
         {activeMood?.nuance && (
           <div
-            style={{ borderColor: activeMood.color }}
-            className="rounded-2xl border-l-4 bg-[#FAF7F2] dark:bg-[#26221E] px-3.5 py-2.5 text-xs text-[#5C4E41] dark:text-[#D9CFC2]"
+            style={{
+              borderColor: 'var(--hearth-accent)',
+              backgroundColor: 'var(--hearth-surface-soft)',
+              color: 'var(--hearth-text)',
+            }}
+            className="rounded-2xl border-l-4 px-3.5 py-2.5 text-xs opacity-90"
           >
             <span className="font-semibold">
               {activeMood.emoji} {activeMood.shortLabel}:
@@ -241,11 +288,9 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
       {/* สเกลระดับความรู้สึก 1-10 */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
-          <span className="font-medium text-[#4A4036] dark:text-[#E8E2D9]">
-            ระดับพลังงาน / ความสบายใจ
-          </span>
+          <span className="font-medium">ระดับพลังงาน / ความสบายใจ</span>
           <span
-            style={{ color: activeMood.color }}
+            style={{ color: 'var(--hearth-accent)' }}
             className="font-semibold text-base"
           >
             {moodScore} / 10
@@ -257,10 +302,13 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
           max="10"
           value={moodScore}
           onChange={(e) => setMoodScore(Number(e.target.value))}
-          style={{ accentColor: activeMood.color }}
+          style={{ accentColor: 'var(--hearth-accent)' }}
           className="w-full cursor-pointer"
         />
-        <div className="flex justify-between text-[11px] text-[#9C9083]">
+        <div
+          className="flex justify-between text-[11px]"
+          style={{ color: 'var(--hearth-muted)' }}
+        >
           <span>หน่วงมาก (1)</span>
           <span>กลางๆ (5)</span>
           <span>เต็มอิ่ม (10)</span>
@@ -269,7 +317,7 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
 
       {/* แท็ก + เพิ่มแฮชแท็กเอง */}
       <div className="space-y-2.5">
-        <label className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
+        <label className="text-sm font-medium">
           เกี่ยวข้องกับเรื่องหรือภาวะอะไรบ้าง?
         </label>
         <div className="flex flex-wrap gap-2">
@@ -280,11 +328,21 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
                 key={tag}
                 type="button"
                 onClick={() => toggleTag(tag)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                style={
                   active
-                    ? 'bg-[#6E5641] border-[#6E5641] text-[#FFFDF9]'
-                    : 'bg-[#FAF7F2] dark:bg-[#28231F] border-[#E0D8CC] dark:border-[#3D362E] text-[#66594D] dark:text-[#CFC6BA] hover:border-[#C89B6E]'
-                }`}
+                    ? {
+                        background:
+                          'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+                        borderColor: 'transparent',
+                        color: '#FFFFFF',
+                      }
+                    : {
+                        backgroundColor: 'var(--hearth-bg)',
+                        borderColor: 'var(--hearth-border)',
+                        color: 'var(--hearth-muted)',
+                      }
+                }
+                className="px-3 py-1.5 rounded-full text-xs font-medium border transition"
               >
                 {tag}
               </button>
@@ -304,12 +362,22 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
               }
             }}
             placeholder="พิมพ์แท็กเพิ่มเอง เช่น #คิดถึงบ้าน"
-            className="flex-1 rounded-xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FAF7F2] dark:bg-[#26221E] px-3 py-2 text-xs text-[#3A322A] dark:text-[#F0EAE1] placeholder:text-[#A3988C] focus:outline-none focus:border-[#C89B6E]"
+            style={{
+              backgroundColor: 'var(--hearth-bg)',
+              borderColor: 'var(--hearth-border)',
+              color: 'var(--hearth-text)',
+            }}
+            className="flex-1 rounded-xl border px-3 py-2 text-xs focus:outline-none"
           />
           <button
             type="button"
             onClick={handleAddCustomTag}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FFFDF9] dark:bg-[#2A2520] px-3 py-2 text-xs font-medium text-[#6E5641] dark:text-[#E5D5C0] hover:border-[#C89B6E] transition"
+            style={{
+              backgroundColor: 'var(--hearth-surface-soft)',
+              borderColor: 'var(--hearth-border)',
+              color: 'var(--hearth-text)',
+            }}
+            className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium hover:opacity-90 transition"
           >
             <Plus className="w-3.5 h-3.5" />
             เพิ่ม
@@ -319,15 +387,18 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
 
       {/* โน้ตสั้นๆ */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
-          บันทึกสั้นๆ ถึงวันนี้
-        </label>
+        <label className="text-sm font-medium">บันทึกสั้นๆ ถึงวันนี้</label>
         <textarea
           rows={3}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="ไม่ต้องเรียบเรียงสวยก็ได้ แปะแค่คำสั้นๆ หรือสิ่งที่ติดอยู่ในหัวตอนนี้..."
-          className="w-full rounded-2xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FAF7F2] dark:bg-[#26221E] px-4 py-3 text-sm text-[#3A322A] dark:text-[#F0EAE1] placeholder:text-[#A3988C] focus:outline-none focus:border-[#C89B6E] resize-none"
+          style={{
+            backgroundColor: 'var(--hearth-bg)',
+            borderColor: 'var(--hearth-border)',
+            color: 'var(--hearth-text)',
+          }}
+          className="w-full rounded-2xl border px-4 py-3 text-sm focus:outline-none resize-none"
         />
       </div>
 
@@ -338,7 +409,11 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
       <button
         type="submit"
         disabled={isSaving}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#6E5641] hover:bg-[#5B4634] disabled:opacity-60 text-[#FFFDF9] py-3 text-sm font-medium transition shadow-sm"
+        style={{
+          background:
+            'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+        }}
+        className="w-full flex items-center justify-center gap-2 rounded-2xl disabled:opacity-60 text-white py-3 text-sm font-medium transition shadow-sm hover:opacity-95"
       >
         <Check className="w-4 h-4" />
         {isSaving ? 'กำลังเก็บไว้ใน Hearth...' : 'บันทึกความรู้สึกวันนี้'}
