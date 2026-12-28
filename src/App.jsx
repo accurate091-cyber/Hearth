@@ -3,6 +3,7 @@ import {
   Flame,
   Sparkles,
   Feather,
+  BarChart3,
   Sun,
   Moon,
   Lock,
@@ -11,6 +12,7 @@ import PinLock from './components/PinLock';
 import MoodCardExport from './components/MoodCardExport';
 import QuickCheckIn from './features/journal/QuickCheckIn';
 import DeepJournal from './features/journal/DeepJournal';
+import RecapView from './features/recap/RecapView';
 import { saveDiaryEntry } from './lib/diaryService';
 
 const PIN_STORAGE_KEY = 'hearth_pin_v1';
@@ -21,7 +23,7 @@ export default function App() {
     localStorage.getItem(PIN_STORAGE_KEY)
   );
   const [unlocked, setUnlocked] = useState(false);
-  const [activeMode, setActiveMode] = useState('quick'); // 'quick' | 'deep'
+  const [activeMode, setActiveMode] = useState('quick'); // 'quick' | 'deep' | 'recap'
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     return saved === 'dark';
@@ -113,24 +115,24 @@ export default function App() {
 
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">
         {/* แท็บสลับโหมด */}
-        <div className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#EFE9DF] dark:bg-[#24201C] border border-[#E3DBD0] dark:border-[#363029]">
+        <div className="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#EFE9DF] dark:bg-[#24201C] border border-[#E3DBD0] dark:border-[#363029]">
           <button
             type="button"
             onClick={() => setActiveMode('quick')}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition ${
               activeMode === 'quick'
                 ? 'bg-[#FFFDF9] dark:bg-[#171412] text-[#3A322A] dark:text-[#F0EAE1] shadow-sm'
                 : 'text-[#7A6E62] dark:text-[#A99F94]'
             }`}
           >
             <Sparkles className="w-4 h-4 text-[#C89B6E]" />
-            จดไว (Check-in)
+            จดไว
           </button>
 
           <button
             type="button"
             onClick={() => setActiveMode('deep')}
-            className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition ${
               activeMode === 'deep'
                 ? 'bg-[#FFFDF9] dark:bg-[#171412] text-[#3A322A] dark:text-[#F0EAE1] shadow-sm'
                 : 'text-[#7A6E62] dark:text-[#A99F94]'
@@ -139,10 +141,23 @@ export default function App() {
             <Feather className="w-4 h-4 text-[#C89B6E]" />
             เขียนยาว
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveMode('recap')}
+            className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition ${
+              activeMode === 'recap'
+                ? 'bg-[#FFFDF9] dark:bg-[#171412] text-[#3A322A] dark:text-[#F0EAE1] shadow-sm'
+                : 'text-[#7A6E62] dark:text-[#A99F94]'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4 text-[#C89B6E]" />
+            รีแคป
+          </button>
         </div>
 
         {/* ข้อความแจ้งเตือนหลังบันทึก */}
-        {toast && (
+        {toast && activeMode !== 'recap' && (
           <div className="rounded-2xl border border-[#DFD2C0] dark:border-[#3E352B] bg-[#FBF2E1] dark:bg-[#2E251A] px-4 py-3 text-sm text-[#5C442E] dark:text-[#EAD6BC]">
             {toast}
           </div>
@@ -151,20 +166,4 @@ export default function App() {
         {/* โหมดที่เลือก */}
         {activeMode === 'quick' ? (
           <QuickCheckIn onSave={handleSaveEntry} isSaving={isSaving} />
-        ) : (
-          <DeepJournal onSave={handleSaveEntry} isSaving={isSaving} />
-        )}
-
-        {/* การ์ดสรุปล่าสุดสำหรับเซฟเป็น PNG */}
-        {lastSavedEntry && (
-          <section className="pt-2 space-y-2">
-            <h2 className="text-sm font-medium text-[#7A6E62] dark:text-[#B5ABA0] text-center">
-              บันทึกที่เพิ่งเก็บไว้
-            </h2>
-            <MoodCardExport entry={lastSavedEntry} />
-          </section>
-        )}
-      </main>
-    </div>
-  );
-}
+        ) : activeMode === 'deep' ? (
