@@ -1,32 +1,51 @@
 import { useState } from 'react';
-import { Check, Sparkles } from 'lucide-react';
-import { MOOD_OPTIONS, DEFAULT_TAGS } from '../../utils/moodConfig';
+import { Check, Sparkles, Plus } from 'lucide-react';
+import {
+  MOOD_OPTIONS,
+  MOOD_GROUPS,
+  DEFAULT_TAGS,
+} from '../../utils/moodConfig';
 import ImageDropzone from './ImageDropzone';
 
-/**
- * โหมดจดไว (Quick Check-in) สำหรับโปรเจกต์ Hearth
- * Props:
- * - onSave: async (entryData) => void  ฟังก์ชันรับข้อมูลไปบันทึกลง Supabase
- * - isSaving: boolean
- */
 export default function QuickCheckIn({ onSave, isSaving = false }) {
   const [selectedDate, setSelectedDate] = useState(() =>
     new Date().toISOString().split('T')[0]
   );
-  const [moodKey, setMoodKey] = useState('calm');
-  const [moodScore, setMoodScore] = useState(7);
+  const [activeGroup, setActiveGroup] = useState('all');
+  const [moodKey, setMoodKey] = useState('indescribable');
+  const [moodScore, setMoodScore] = useState(5);
   const [selectedTags, setSelectedTags] = useState([]);
+  const [customTag, setCustomTag] = useState('');
   const [content, setContent] = useState('');
   const [images, setImages] = useState([]);
 
   const activeMood =
-    MOOD_OPTIONS.find((m) => m.key === moodKey) || MOOD_OPTIONS[1];
+    MOOD_OPTIONS.find((m) => m.key === moodKey) || MOOD_OPTIONS[0];
+
+  const visibleMoods =
+    activeGroup === 'all'
+      ? MOOD_OPTIONS
+      : MOOD_OPTIONS.filter((m) => m.group === activeGroup);
 
   const toggleTag = (tag) => {
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
   };
+
+  const handleAddCustomTag = () => {
+    const cleaned = customTag.trim();
+    if (!cleaned) return;
+    const formatted = cleaned.startsWith('#') ? cleaned : `#${cleaned}`;
+    if (!selectedTags.includes(formatted)) {
+      setSelectedTags((prev) => [...prev, formatted]);
+    }
+    setCustomTag('');
+  };
+
+  const allDisplayTags = Array.from(
+    new Set([...DEFAULT_TAGS, ...selectedTags])
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,9 +62,9 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
       images,
     });
 
-    // ล้างค่าหลังบันทึกเสร็จ (ยกเว้นวันที่)
     setContent('');
     setSelectedTags([]);
+    setCustomTag('');
     setImages([]);
   };
 
@@ -62,7 +81,7 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
             เช็กอินความรู้สึกไวๆ
           </h2>
           <p className="text-xs text-[#8C7F72] mt-0.5">
-            ใช้เวลาไม่กี่วินาที เก็บเฉดสีอารมณ์ของวันนี้ไว้
+            ไม่ต้องนิยามให้สวยหรู แค่เลือกคำที่ใกล้เคียงกับใจตอนนี้ที่สุด
           </p>
         </div>
 
@@ -74,13 +93,35 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
         />
       </div>
 
-      {/* เลือกอารมณ์หลัก */}
-      <div className="space-y-2.5">
-        <label className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
-          ตอนนี้ใจเป็นแบบไหน?
-        </label>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-          {MOOD_OPTIONS.map((mood) => {
+      {/* เลือกอารมณ์เชิงลึก */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
+            ตอนนี้ใจเป็นแบบไหน?
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {MOOD_GROUPS.map((group) => {
+              const active = activeGroup === group.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => setActiveGroup(group.id)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                    active
+                      ? 'bg-[#6E5641] border-[#6E5641] text-[#FFFDF9]'
+                      : 'bg-transparent border-[#E0D8CC] dark:border-[#3D362E] text-[#7A6E62] dark:text-[#B5ABA0] hover:border-[#C89B6E]'
+                  }`}
+                >
+                  {group.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {visibleMoods.map((mood) => {
             const isSelected = mood.key === moodKey;
             return (
               <button
@@ -88,7 +129,6 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
                 type="button"
                 onClick={() => {
                   setMoodKey(mood.key);
-                  // ปรับคะแนนเริ่มต้นให้อยู่กลางช่วงของอารมณ์นั้น
                   const mid = Math.round(
                     (mood.scoreRange[0] + mood.scoreRange[1]) / 2
                   );
@@ -98,7 +138,7 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
                   borderColor: isSelected ? mood.color : undefined,
                   backgroundColor: isSelected ? mood.bgSoft : undefined,
                 }}
-                className={`flex flex-col items-center gap-1 rounded-2xl border p-3 transition ${
+                className={`flex flex-col items-center gap-1 rounded-2xl border p-3 transition text-center ${
                   isSelected
                     ? 'ring-2 ring-offset-1 ring-[#C89B6E]/30 dark:bg-opacity-20'
                     : 'border-[#E6DFD3] dark:border-[#363029] bg-[#FAF7F2]/60 dark:bg-[#26221E] hover:border-[#C89B6E]'
@@ -112,6 +152,19 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
             );
           })}
         </div>
+
+        {/* คำอธิบายเฉดอารมณ์ที่เลือก */}
+        {activeMood?.nuance && (
+          <div
+            style={{ borderColor: activeMood.color }}
+            className="rounded-2xl border-l-4 bg-[#FAF7F2] dark:bg-[#26221E] px-3.5 py-2.5 text-xs text-[#5C4E41] dark:text-[#D9CFC2]"
+          >
+            <span className="font-semibold">
+              {activeMood.emoji} {activeMood.shortLabel}:
+            </span>{' '}
+            {activeMood.nuance}
+          </div>
+        )}
       </div>
 
       {/* สเกลระดับความรู้สึก 1-10 */}
@@ -143,13 +196,13 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
         </div>
       </div>
 
-      {/* แท็กสั้นๆ */}
-      <div className="space-y-2">
+      {/* แท็ก + เพิ่มแฮชแท็กเอง */}
+      <div className="space-y-2.5">
         <label className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
-          เกี่ยวข้องกับเรื่องอะไรบ้าง?
+          เกี่ยวข้องกับเรื่องหรือภาวะอะไรบ้าง?
         </label>
         <div className="flex flex-wrap gap-2">
-          {DEFAULT_TAGS.map((tag) => {
+          {allDisplayTags.map((tag) => {
             const active = selectedTags.includes(tag);
             return (
               <button
@@ -167,6 +220,30 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
             );
           })}
         </div>
+
+        <div className="flex gap-2 pt-1">
+          <input
+            type="text"
+            value={customTag}
+            onChange={(e) => setCustomTag(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAddCustomTag();
+              }
+            }}
+            placeholder="พิมพ์แท็กเพิ่มเอง เช่น #คิดถึงบ้าน"
+            className="flex-1 rounded-xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FAF7F2] dark:bg-[#26221E] px-3 py-2 text-xs text-[#3A322A] dark:text-[#F0EAE1] placeholder:text-[#A3988C] focus:outline-none focus:border-[#C89B6E]"
+          />
+          <button
+            type="button"
+            onClick={handleAddCustomTag}
+            className="inline-flex items-center gap-1 rounded-xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FFFDF9] dark:bg-[#2A2520] px-3 py-2 text-xs font-medium text-[#6E5641] dark:text-[#E5D5C0] hover:border-[#C89B6E] transition"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            เพิ่ม
+          </button>
+        </div>
       </div>
 
       {/* โน้ตสั้นๆ */}
@@ -178,7 +255,7 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
           rows={3}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="เขียนออกมาสั้นๆ 1-2 บรรทัด หรือเรื่องเล็กๆ ที่ทำให้ยิ้มได้..."
+          placeholder="ไม่ต้องเรียบเรียงสวยก็ได้ แปะแค่คำสั้นๆ หรือสิ่งที่ติดอยู่ในหัวตอนนี้..."
           className="w-full rounded-2xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FAF7F2] dark:bg-[#26221E] px-4 py-3 text-sm text-[#3A322A] dark:text-[#F0EAE1] placeholder:text-[#A3988C] focus:outline-none focus:border-[#C89B6E] resize-none"
         />
       </div>
