@@ -1,101 +1,164 @@
-/**
- * ค่าอารมณ์หลักของ Hearth (โทน Warm Minimal)
- * แก้ไขสี ป้ายชื่อ หรืออิโมจิทั้งแอปได้ที่นี่ที่เดียว
- */
+export const MOOD_GROUPS = [
+  { id: 'all', label: 'ทั้งหมด' },
+  { id: 'heavy', label: 'หม่น / หน่วง' },
+  { id: 'fog', label: 'ฟุ้ง / เบลอ' },
+  { id: 'calm', label: 'สงบ / ฟื้นตัว' },
+  { id: 'bright', label: 'สว่าง / มีแรง' },
+];
+
 export const MOOD_OPTIONS = [
   {
-    key: 'happy',
-    label: 'อบอุ่น / มีความสุข',
-    shortLabel: 'สุขใจ',
-    emoji: '☀️',
-    color: '#E9B96E',       // เหลืองน้ำผึ้งอุ่น
-    bgSoft: '#FBF2E1',
-    darkBg: '#3D311E',
-    text: '#6E4B16',
-    scoreRange: [8, 10],
+    key: 'melancholy',
+    shortLabel: 'หม่นลึก',
+    label: 'หม่นลึก / เศร้าแบบไม่มีสาเหตุ',
+    emoji: '🪫',
+    group: 'heavy',
+    color: '#6C7A89',
+    bgSoft: '#EEF1F4',
+    scoreRange: [2, 4],
+    nuance: 'เศร้าหรือหน่วงโดยไม่รู้ว่าเริ่มจากตรงไหน แค่วันนี้มันไม่สดใส',
+  },
+  {
+    key: 'foggy',
+    shortLabel: 'เบลอ / หัวตื้อ',
+    label: 'เบลอ / หัวตื้อ',
+    emoji: '🌫️',
+    group: 'fog',
+    color: '#7F8C8D',
+    bgSoft: '#F0F2F2',
+    scoreRange: [3, 5],
+    nuance: 'คิดอะไรไม่ออก เหมือนมองทุกอย่างผ่านม่านบาง ๆ',
+  },
+  {
+    key: 'scattered',
+    shortLabel: 'โฟกัสหลุด',
+    label: 'ฟุ้งซ่าน / โฟกัสหลุด',
+    emoji: '🌀',
+    group: 'fog',
+    color: '#8E7CC3',
+    bgSoft: '#F3F0FA',
+    scoreRange: [3, 5],
+    nuance: 'ใจไม่อยู่กับเนื้อกับตัว เปิดหลายเรื่องในหัวพร้อมกันแต่จับไม่ได้สักอย่าง',
+  },
+  {
+    key: 'drained',
+    shortLabel: 'ล้าสะสม',
+    label: 'ล้าสะสม / แบตใจหมด',
+    emoji: '🥀',
+    group: 'heavy',
+    color: '#A66D6D',
+    bgSoft: '#F8EFEF',
+    scoreRange: [1, 3],
+    nuance: 'ไม่ได้ง่วงแต่ไม่อยากขยับ หมดแรงทางใจมากกว่าทางกาย',
+  },
+  {
+    key: 'heavy_chest',
+    shortLabel: 'ค้างคาในอก',
+    label: 'อึดอัด / ค้างคาในอก',
+    emoji: '🪨',
+    group: 'heavy',
+    color: '#7A6855',
+    bgSoft: '#F3EFEA',
+    scoreRange: [2, 4],
+    nuance: 'บอกไม่ถูกว่าติดอะไร แต่รู้สึกตึง ๆ เหมือนมีก้อนหนัก ๆ อยู่ข้างใน',
+  },
+  {
+    key: 'tender',
+    shortLabel: 'เปราะบาง',
+    label: 'เปราะบาง / ไวต่อความรู้สึก',
+    emoji: '🕯️',
+    group: 'heavy',
+    color: '#C28A7A',
+    bgSoft: '#FBF1EE',
+    scoreRange: [3, 5],
+    nuance: 'นิดเดียวก็สะเทือน อยากอยู่ในมุมเงียบ ๆ ของตัวเอง',
+  },
+  {
+    key: 'uneasy',
+    shortLabel: 'ระแวงรางๆ',
+    label: 'ประหม่า / กังวลราง ๆ',
+    emoji: '🍃',
+    group: 'fog',
+    color: '#6B8E78',
+    bgSoft: '#EFF5F1',
+    scoreRange: [3, 5],
+    nuance: 'กังวลแบบจับต้นชนปลายไม่ได้ ทั้งที่ยังไม่มีเรื่องเกิดขึ้นจริง',
+  },
+  {
+    key: 'indescribable',
+    shortLabel: 'บอกไม่ถูก',
+    label: 'ไม่แน่ใจ / บอกไม่ถูก',
+    emoji: '🫧',
+    group: 'fog',
+    color: '#7D929E',
+    bgSoft: '#EFF4F6',
+    scoreRange: [4, 6],
+    nuance: 'วันนี้ขอแค่รับรู้ว่าความรู้สึกนี้มีอยู่จริง ยังไม่ต้องตั้งชื่อให้มันก็ได้',
   },
   {
     key: 'calm',
-    label: 'สงบ / ผ่อนคลาย',
-    shortLabel: 'สงบ',
+    shortLabel: 'สงบนิ่ง',
+    label: 'สงบนิ่ง / ได้พักหายใจ',
     emoji: '🍵',
-    color: '#8FA89B',       // เขียวเซจตุ่น
-    bgSoft: '#EDF3F0',
-    darkBg: '#23302A',
-    text: '#365244',
+    group: 'calm',
+    color: '#6F8F72',
+    bgSoft: '#EEF4EE',
     scoreRange: [6, 8],
+    nuance: 'ไม่ได้ตื่นเต้นหรือหวือหวา แค่ไม่รีบและไม่กดดันตัวเอง',
   },
   {
-    key: 'neutral',
-    label: 'เฉยๆ / เรื่อยๆ',
-    shortLabel: 'เรื่อยๆ',
-    emoji: '☁️',
-    color: '#C7BFB4',       // เบจเทาอุ่น
-    bgSoft: '#F5F2EE',
-    darkBg: '#2E2B27',
-    text: '#574F46',
-    scoreRange: [5, 6],
+    key: 'relieved',
+    shortLabel: 'โล่งขึ้น',
+    label: 'โล่งขึ้นนิดนึง',
+    emoji: '🌤️',
+    group: 'calm',
+    color: '#7AA0B2',
+    bgSoft: '#EEF5F8',
+    scoreRange: [6, 8],
+    nuance: 'วางเรื่องหนักบางอย่างลงได้ชั่วคราว',
   },
   {
-    key: 'tired',
-    label: 'เหนื่อย / ล้า',
-    shortLabel: 'เหนื่อย',
-    emoji: '🌙',
-    color: '#8C9AB3',       // ฟ้าน้ำเงินหม่น
-    bgSoft: '#EEF1F6',
-    darkBg: '#232933',
-    text: '#3B485E',
-    scoreRange: [3, 5],
+    key: 'warm',
+    shortLabel: 'อุ่นใจ',
+    label: 'อุ่นใจ / ซาบซึ้ง',
+    emoji: '🧸',
+    group: 'bright',
+    color: '#C89B6E',
+    bgSoft: '#FBF2E1',
+    scoreRange: [7, 9],
+    nuance: 'มีรอยยิ้มหรือรายละเอียดเล็ก ๆ ที่ทำให้ใจฟูขึ้นมาหน่อย',
   },
   {
-    key: 'stressed',
-    label: 'กังวล / เครียด',
-    shortLabel: 'เครียด',
-    emoji: '🔥',
-    color: '#D48A73',       // ส้มดินเผาอ่อน
-    bgSoft: '#FAEEEA',
-    darkBg: '#382520',
-    text: '#7A3E2D',
-    scoreRange: [2, 4],
-  },
-  {
-    key: 'sad',
-    label: 'เศร้า / หน่วงใจ',
-    shortLabel: 'เศร้า',
-    emoji: '🌧️',
-    color: '#9F8FA8',       // ม่วงลาเวนเดอร์หม่น
-    bgSoft: '#F2EEF5',
-    darkBg: '#2B2430',
-    text: '#53415E',
-    scoreRange: [1, 3],
+    key: 'clear',
+    shortLabel: 'แจ่มใส',
+    label: 'แจ่มใส / โฟกัสได้',
+    emoji: '✨',
+    group: 'bright',
+    color: '#D4A04B',
+    bgSoft: '#FDF6E7',
+    scoreRange: [8, 10],
+    nuance: 'หัวโล่ง พร้อมอยู่กับปัจจุบันและไปต่อได้เต็มที่',
   },
 ];
 
-/**
- * สร้าง Map สำหรับค้นหาข้อมูลอารมณ์ด้วย key ได้รวดเร็ว
- */
-export const MOOD_MAP = MOOD_OPTIONS.reduce((acc, mood) => {
-  acc[mood.key] = mood;
-  return acc;
-}, {});
-
-/**
- * แท็กแนะนำเริ่มต้นสำหรับโหมดจดไว (Quick Check-in)
- */
 export const DEFAULT_TAGS = [
-  '#งาน',
-  '#พักผ่อน',
-  '#ครอบครัว',
+  '#เศร้าแบบไม่มีเหตุผล',
+  '#โฟกัสไม่อยู่',
+  '#หัวตื้อ',
+  '#เบลอ',
+  '#คิดไม่อยอก',
+  '#ใจลอย',
+  '#แบตใจหมด',
+  '#ล้าสะสม',
+  '#ค้างคา',
+  '#อยากพักเงียบๆ',
+  '#งานค้าง',
+  '#ความคาดหวัง',
   '#ความสัมพันธ์',
-  '#ตัวเอง',
-  '#สุขภาพ',
+  '#พื้นที่ส่วนตัว',
+  '#นอนไม่พอ',
+  '#เสียงรบกวน',
   '#การเงิน',
-  '#แรงบันดาลใจ',
+  '#สุขภาพ',
+  '#เปลี่ยนผ่าน',
 ];
-
-/**
- * แปลงคะแนน 1-10 เป็นสีพื้นหลังอ่อนสำหรับปฏิทินและตาราง Year in Pixels
- */
-export function getMoodColorByKey(moodKey) {
-  return MOOD_MAP[moodKey]?.color || '#E5E0D8';
-}
