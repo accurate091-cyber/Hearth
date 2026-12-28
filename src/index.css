@@ -29,6 +29,56 @@
     radial-gradient(circle at 88% 12%, rgba(79, 134, 214, 0.22), transparent 48%),
     radial-gradient(circle at 50% 100%, rgba(112, 66, 196, 0.24), transparent 55%);
 }
+/* บังคับให้ DeepJournal และ RecapView ใช้พาเลตต์ยูนิคอร์น */
+.bg-\[\#FFFDF9\],
+.dark .dark\:bg-\[\#1F1B18\] {
+  background-color: var(--hearth-surface) !important;
+}
+
+.bg-\[\#FAF7F2\],
+.bg-\[\#FAF7F2\]\/70,
+.bg-\[\#FAF7F2\]\/80,
+.bg-\[\#FAF7F2\]\/60,
+.dark .dark\:bg-\[\#26221E\],
+.dark .dark\:bg-\[\#2A2520\],
+.dark .dark\:bg-\[\#28231F\] {
+  background-color: var(--hearth-surface-soft) !important;
+}
+
+.bg-\[\#EFE9DF\],
+.bg-\[\#FBF2E1\] {
+  background-color: var(--hearth-bg) !important;
+}
+
+.border-\[\#E6DFD3\],
+.border-\[\#DDD5C7\],
+.border-\[\#E0D8CC\],
+.border-\[\#ECE5D9\],
+.dark .dark\:border-\[\#3A332C\],
+.dark .dark\:border-\[\#3E3730\],
+.dark .dark\:border-\[\#332D27\] {
+  border-color: var(--hearth-border) !important;
+}
+
+.text-\[\#3A322A\],
+.text-\[\#4A4036\],
+.text-\[\#5C4E41\],
+.text-\[\#6E5641\],
+.dark .dark\:text-\[\#F0EAE1\],
+.dark .dark\:text-\[\#E8E2D9\] {
+  color: var(--hearth-text) !important;
+}
+
+.text-\[\#7A6E62\],
+.text-\[\#8C7F72\],
+.text-\[\#9C9083\],
+.text-\[\#A3988C\] {
+  color: var(--hearth-muted) !important;
+}
+
+.text-\[\#C89B6E\] {
+  color: var(--hearth-accent) !important;
+}
 
 html,
 body {
