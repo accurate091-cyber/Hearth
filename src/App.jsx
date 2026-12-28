@@ -167,3 +167,25 @@ export default function App() {
         {activeMode === 'quick' ? (
           <QuickCheckIn onSave={handleSaveEntry} isSaving={isSaving} />
         ) : activeMode === 'deep' ? (
+                <DeepJournal onSave={handleSaveEntry} isSaving={isSaving} />
+        ) : (
+          <RecapView />
+        )}
+
+        {/* การ์ดสรุปล่าสุดสำหรับเซฟเป็น PNG */}
+        {lastSavedEntry && activeMode !== 'recap' && (
+          <section className="pt-2 space-y-2">
+            <h2
+              style={{ color: 'var(--hearth-muted)' }}
+              className="text-sm font-medium text-center"
+            >
+              บันทึกที่เพิ่งเก็บไว้
+            </h2>
+            <MoodCardExport entry={lastSavedEntry} />
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+       
