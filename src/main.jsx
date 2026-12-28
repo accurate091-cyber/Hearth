@@ -47,6 +47,18 @@ class ErrorBoundary extends Component {
     return this.props.children;
   }
 }
+window.addEventListener('error', (e) => {
+  const el = document.getElementById('root');
+  if (el) {
+    el.innerHTML = `<pre style="padding:16px;white-space:pre-wrap;color:#991b1b;background:#fef2f2;">WINDOW ERROR: ${e.message}\n${e.filename}:${e.lineno}</pre>`;
+  }
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const el = document.getElementById('root');
+  if (el) {
+    el.innerHTML = `<pre style="padding:16px;white-space:pre-wrap;color:#991b1b;background:#fef2f2;">PROMISE ERROR: ${e.reason?.message || e.reason}</pre>`;
+  }
+});
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
