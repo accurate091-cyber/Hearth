@@ -82,7 +82,7 @@ export default function PinLock({ savedPin, onSetPin, onUnlock }) {
       <div style={styles.card}>
         {/* ไอคอนแม่กุญแจ */}
         <div style={styles.iconWrapper}>
-          <Lock size={26} color="#C89B6E" />
+          <Lock size={26} color="var(--hearth-accent, #A986F7)" />
         </div>
 
         {/* หัวข้อ */}
@@ -98,9 +98,18 @@ export default function PinLock({ savedPin, onSetPin, onUnlock }) {
                 key={i}
                 style={{
                   ...styles.dot,
-                  backgroundColor: filled ? '#C89B6E' : 'transparent',
-                  borderColor: error ? '#C94A4A' : filled ? '#C89B6E' : '#CFC5B6',
+                  backgroundColor: filled
+                    ? 'var(--hearth-accent, #A986F7)'
+                    : 'transparent',
+                  borderColor: error
+                    ? '#E05D75'
+                    : filled
+                    ? 'var(--hearth-accent, #A986F7)'
+                    : 'var(--hearth-border, #D7C9F2)',
                   transform: filled ? 'scale(1.15)' : 'scale(1)',
+                  boxShadow: filled
+                    ? '0 0 10px rgba(169, 134, 247, 0.45)'
+                    : 'none',
                 }}
               />
             );
@@ -128,7 +137,7 @@ export default function PinLock({ savedPin, onSetPin, onUnlock }) {
                   aria-label="ลบตัวเลข"
                   style={styles.deleteButton}
                 >
-                  <Delete size={24} color="#7A6E62" />
+                  <Delete size={24} color="var(--hearth-muted, #7C6F96)" />
                 </button>
               );
             }
@@ -141,15 +150,18 @@ export default function PinLock({ savedPin, onSetPin, onUnlock }) {
                 style={styles.numButton}
                 onMouseDown={(e) => {
                   e.currentTarget.style.transform = 'scale(0.92)';
-                  e.currentTarget.style.backgroundColor = '#F3ECE1';
+                  e.currentTarget.style.backgroundColor =
+                    'var(--hearth-surface-soft, #F1EBFF)';
                 }}
                 onMouseUp={(e) => {
                   e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.backgroundColor = '#FFFDF9';
+                  e.currentTarget.style.backgroundColor =
+                    'var(--hearth-surface, #FFFDFC)';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'scale(1)';
-                  e.currentTarget.style.backgroundColor = '#FFFDF9';
+                  e.currentTarget.style.backgroundColor =
+                    'var(--hearth-surface, #FFFDFC)';
                 }}
               >
                 {key}
@@ -171,19 +183,22 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: '20px',
-    background: 'radial-gradient(circle at top, #F6EFE4 0%, #ECE4D8 100%)',
-    backdropFilter: 'blur(8px)',
-    WebkitBackdropFilter: 'blur(8px)',
+    backgroundColor: 'var(--hearth-bg, #F7F3FF)',
+    backgroundImage:
+      'var(--hearth-glow, radial-gradient(circle at 15% 0%, rgba(255, 214, 240, 0.72), transparent 45%), radial-gradient(circle at 88% 12%, rgba(186, 225, 255, 0.65), transparent 48%), radial-gradient(circle at 50% 100%, rgba(216, 196, 255, 0.55), transparent 55%))',
+    backdropFilter: 'blur(10px)',
+    WebkitBackdropFilter: 'blur(10px)',
     fontFamily: '"Noto Sans Thai", system-ui, -apple-system, sans-serif',
   },
   card: {
     width: '100%',
     maxWidth: '340px',
-    backgroundColor: 'rgba(255, 253, 249, 0.96)',
+    backgroundColor: 'var(--hearth-surface, #FFFDFC)',
     borderRadius: '28px',
     padding: '32px 24px 28px',
-    boxShadow: '0 20px 50px rgba(58, 50, 42, 0.14), 0 2px 8px rgba(58, 50, 42, 0.06)',
-    border: '1px solid #E6DFD3',
+    boxShadow:
+      '0 20px 50px rgba(84, 56, 148, 0.16), 0 2px 10px rgba(84, 56, 148, 0.08)',
+    border: '1px solid var(--hearth-border, #E3D8F7)',
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
@@ -193,23 +208,23 @@ const styles = {
     width: '56px',
     height: '56px',
     borderRadius: '18px',
-    backgroundColor: '#FBF2E1',
+    backgroundColor: 'var(--hearth-surface-soft, #F1EBFF)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: '16px',
-    boxShadow: 'inset 0 1px 2px rgba(200, 155, 110, 0.25)',
+    boxShadow: 'inset 0 1px 2px rgba(169, 134, 247, 0.25)',
   },
   title: {
     margin: 0,
     fontSize: '20px',
     fontWeight: 600,
-    color: '#3A322A',
+    color: 'var(--hearth-text, #352B4A)',
   },
   subtitle: {
     margin: '6px 0 22px',
     fontSize: '13px',
-    color: '#8C7F72',
+    color: 'var(--hearth-muted, #7C6F96)',
   },
   dotsRow: {
     display: 'flex',
@@ -220,7 +235,7 @@ const styles = {
     width: '14px',
     height: '14px',
     borderRadius: '9999px',
-    border: '2px solid #CFC5B6',
+    border: '2px solid var(--hearth-border, #D7C9F2)',
     transition: 'all 0.15s ease',
   },
   errorBox: {
@@ -232,7 +247,7 @@ const styles = {
   },
   errorText: {
     fontSize: '12px',
-    color: '#C94A4A',
+    color: '#E05D75',
     fontWeight: 500,
   },
   keypad: {
@@ -247,13 +262,13 @@ const styles = {
     width: '68px',
     height: '68px',
     borderRadius: '9999px',
-    border: '1px solid #E6DFD3',
-    backgroundColor: '#FFFDF9',
-    color: '#3A322A',
+    border: '1px solid var(--hearth-border, #E3D8F7)',
+    backgroundColor: 'var(--hearth-surface, #FFFDFC)',
+    color: 'var(--hearth-text, #352B4A)',
     fontSize: '24px',
     fontWeight: 500,
     cursor: 'pointer',
-    boxShadow: '0 2px 6px rgba(58, 50, 42, 0.05)',
+    boxShadow: '0 2px 8px rgba(84, 56, 148, 0.08)',
     transition: 'transform 0.1s ease, background-color 0.1s ease',
     WebkitTapHighlightColor: 'transparent',
   },
