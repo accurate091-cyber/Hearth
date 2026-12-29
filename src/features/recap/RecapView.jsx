@@ -20,12 +20,18 @@ export default function RecapView({
   selectedDate = null,
   onSelectDate = null,
   refreshKey = 0,
+  moodOptions = MOOD_OPTIONS,
+  moodMap = MOOD_MAP,
 }) {
   const [rangeMode, setRangeMode] = useState('7');
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+
+  const fallbackMood =
+    moodOptions.length > 0 ? moodOptions[0] : MOOD_OPTIONS[0];
+  const resolveMood = (key) => moodMap[key] || fallbackMood;
 
   const loadEntries = async (mode = rangeMode) => {
     try {
@@ -90,7 +96,7 @@ export default function RecapView({
 
     const moodBreakdown = Object.entries(moodCounts)
       .map(([key, count]) => {
-        const meta = MOOD_MAP[key] || MOOD_OPTIONS[0];
+        const meta = resolveMood(key);
         return {
           key,
           count,
@@ -128,13 +134,13 @@ export default function RecapView({
         date,
         shortDate: date.slice(5),
         avg: Number((info.sum / info.count).toFixed(1)),
-        meta: MOOD_MAP[info.moodKey] || MOOD_OPTIONS[0],
+        meta: resolveMood(info.moodKey),
       }))
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(-14);
 
     return { avgScore, moodBreakdown, topTags, recentDaily };
-  }, [entries]);
+  }, [entries, moodMap, moodOptions]);
 
   const emptyLabel =
     rangeMode === 'date' && selectedDate
@@ -470,7 +476,7 @@ export default function RecapView({
             </h3>
             <div className="space-y-2.5">
               {entries.map((entry) => {
-                const meta = MOOD_MAP[entry.mood_key] || MOOD_OPTIONS[0];
+                const meta = resolveMood(entry.mood_key);
                 const images = Array.isArray(entry.entry_images)
                   ? entry.entry_images
                   : [];
