@@ -1,10 +1,47 @@
 import { supabase, DIARY_IMAGE_BUCKET, isSupabaseConfigured } from './supabase';
 
-/**
- * บันทึกไดอารี่ลงตาราง diary_entries
- * จากนั้นอัปโหลดรูปทั้งหมดใน images[] ขึ้น Supabase Storage (bucket: diary-images)
- * และบันทึกข้อมูลรูปภาพลงตาราง entry_images
- */
+async function attachSignedImageUrls(entries) {
+  if (!Array.isArray(entries) || entries.length === 0) return [];
+
+  const paths = [];
+  for (const entry of entries) {
+    const imgs = Array.isArray(entry.entry_images) ? entry.entry_images : [];
+    for (const img of imgs) {
+      if (img?.storage_path) paths.push(img.storage_path);
+    }
+  }
+
+  const signedMap = new Map();
+  if (paths.length > 0) {
+    const uniquePaths = Array.from(new Set(paths));
+    const { data: signedList, error: signError } = await supabase.storage
+      .from(DIARY_IMAGE_BUCKET)
+      .createSignedUrls(uniquePaths, 60 * 60); // อายุ 1 ชั่วโมง
+
+    if (!signError && Array.isArray(signedList)) {
+      for (const item of signedList) {
+        if (item?.path && item?.signedUrl) {
+          signedMap.set(item.path, item.signedUrl);
+        }
+      }
+    }
+  }
+
+  return entries.map((entry) => {
+    const imgs = Array.isArray(entry.entry_images) ? entry.entry_images : [];
+    return {
+      ...entry,
+      entry_images: imgs.map((img) => ({
+        ...img,
+        display_url:
+          (img?.storage_path && signedMap.get(img.storage_path)) ||
+          img?.image_url ||
+          '',
+      })),
+    };
+  });
+}
+
 export async function saveDiaryEntry(entryData, profileId = null) {
   if (!isSupabaseConfigured) {
     throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase');
@@ -21,8 +58,7 @@ export async function saveDiaryEntry(entryData, profileId = null) {
     images = [],
   } = entryData;
 
-  const normalizedDate =
-    entry_date || new Date().toISOString().split('T')[0];
+  const normalizedDate = entry_date || new Date().toISOString().split('T')[0];
 
   const { data: entry, error: entryError } = await supabase
     .from('diary_entries')
@@ -98,17 +134,12 @@ export async function saveDiaryEntry(entryData, profileId = null) {
   return { entry, savedImages };
 }
 
-/**
- * ดึงบันทึกความรู้สึกย้อนหลังสำหรับหน้ารีแคป (พร้อมรูปภาพถ้ามี)
- * @param {Object|number} options - จำนวนวันย้อนหลัง หรือ { days, date, monthPrefix }
- */
 export async function fetchDiaryEntries(options = 30) {
   if (!isSupabaseConfigured) {
     return [];
   }
 
-  const opts =
-    typeof options === 'number' ? { days: options } : options || {};
+  const opts = typeof options === 'number' ? { days: options } : options || {};
   const { days = 30, date = null, monthPrefix = null } = opts;
 
   let query = supabase
@@ -155,12 +186,9 @@ export async function fetchDiaryEntries(options = 30) {
     throw error;
   }
 
-  return data || [];
+  return attachSignedImageUrls(data || []);
 }
 
-/**
- * ดึงรายการวันที่ที่มีบันทึก เพื่อใช้ทำจุด/ไฮไลต์บนปฏิทินย้อนหลัง
- */
 export async function fetchEntryDates(days = 90) {
   if (!isSupabaseConfigured) {
     return [];
@@ -184,9 +212,6 @@ export async function fetchEntryDates(days = 90) {
   return data || [];
 }
 
-/**
- * ลบบันทึกย้อนหลังตาม id
- */
 export async function deleteDiaryEntry(entryId) {
   if (!isSupabaseConfigured) {
     throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase');
