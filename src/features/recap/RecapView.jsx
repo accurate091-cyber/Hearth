@@ -516,22 +516,25 @@ export default function RecapView({
 
                     {images.length > 0 && (
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-                        {images.map((img) => (
-                          <a
-                            key={img.id || img.storage_path}
-                            href={img.image_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ borderColor: 'var(--hearth-border)' }}
-                            className="block overflow-hidden rounded-xl border"
-                          >
-                            <img
-                              src={img.image_url}
-                              alt={img.caption || 'รูปภาพประกอบบันทึก'}
-                              className="w-full h-24 object-cover"
-                            />
-                          </a>
-                        ))}
+                        {images.map((img) => {
+                          const src = img.display_url || img.image_url;
+                          return (
+                            <a
+                              key={img.id || img.storage_path}
+                              href={src}
+                              target="_blank"
+                              rel="noreferrer"
+                              style={{ borderColor: 'var(--hearth-border)' }}
+                              className="block overflow-hidden rounded-xl border"
+                            >
+                              <img
+                                src={src}
+                                alt={img.caption || 'รูปภาพประกอบบันทึก'}
+                                className="w-full h-24 object-cover"
+                              />
+                            </a>
+                          );
+                        })}
                       </div>
                     )}
 
