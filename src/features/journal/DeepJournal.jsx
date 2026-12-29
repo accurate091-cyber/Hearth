@@ -6,14 +6,27 @@ import ImageDropzone from './ImageDropzone';
 
 /**
  * โหมดระบายยาว (Deep Journal) สำหรับโปรเจกต์ Hearth
- * Props:
- * - onSave: async (entryData) => void
- * - isSaving: boolean
+ * ใช้ตัวแปรธีม --hearth-* ชุดเดียวกับ App.tsx และ QuickCheckIn.jsx
  */
-export default function DeepJournal({ onSave, isSaving = false }) {
-  const [selectedDate, setSelectedDate] = useState(() =>
-    new Date().toISOString().split('T')[0]
-  );
+export default function DeepJournal({
+  selectedDate: propDate,
+  onSelectDate,
+  onSave,
+  isSaving = false,
+}) {
+  const todayISO = new Date().toISOString().split('T')[0];
+  const [localDate, setLocalDate] = useState(todayISO);
+
+  const activeDate = propDate || localDate;
+  const handleDateChange = (nextDate) => {
+    const validDate = nextDate || todayISO;
+    if (onSelectDate) {
+      onSelectDate(validDate);
+    } else {
+      setLocalDate(validDate);
+    }
+  };
+
   const [moodKey, setMoodKey] = useState('calm');
   const [prompt, setPrompt] = useState(() => getRandomPrompt());
   const [usePrompt, setUsePrompt] = useState(true);
@@ -35,7 +48,7 @@ export default function DeepJournal({ onSave, isSaving = false }) {
       : 6;
 
     await onSave({
-      entry_date: selectedDate,
+      entry_date: activeDate,
       mode: 'deep',
       mood_key: moodKey,
       mood_score: defaultScore,
@@ -52,31 +65,56 @@ export default function DeepJournal({ onSave, isSaving = false }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 sm:p-8 shadow-sm"
+      style={{
+        backgroundColor: 'var(--hearth-surface)',
+        borderColor: 'var(--hearth-border)',
+        color: 'var(--hearth-text)',
+      }}
+      className="space-y-6 rounded-3xl border p-5 sm:p-8 shadow-sm transition-colors"
     >
-      {/* แถบบน: หัวข้อ + วันที่ + เลือกอารมณ์แบบกะทัดรัด */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFEAE0] dark:border-[#332D27] pb-4">
+      {/* แถบบน: หัวข้อ + วันที่ */}
+      <div
+        style={{ borderColor: 'var(--hearth-border)' }}
+        className="flex flex-wrap items-center justify-between gap-4 border-b pb-4"
+      >
         <div>
-          <h2 className="text-lg font-semibold text-[#3A322A] dark:text-[#F0EAE1] flex items-center gap-2">
-            <Feather className="w-4 h-4 text-[#C89B6E]" />
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Feather
+              className="w-4 h-4"
+              style={{ color: 'var(--hearth-accent)' }}
+            />
             พื้นที่ระบายยาว
           </h2>
-          <p className="text-xs text-[#8C7F72] mt-0.5">
+          <p
+            style={{ color: 'var(--hearth-muted)' }}
+            className="text-xs mt-0.5"
+          >
             ไม่ต้องเรียบเรียงให้สวยหรู พิมพ์ทุกอย่างที่อยากวางลงตรงนี้ได้เลย
           </p>
         </div>
 
         <input
           type="date"
-          value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
-          className="rounded-xl border border-[#DDD5C7] dark:border-[#3E3730] bg-[#FAF7F2] dark:bg-[#2A2520] px-3 py-1.5 text-sm text-[#4A4036] dark:text-[#E8E2D9] focus:outline-none focus:border-[#C89B6E]"
+          value={activeDate}
+          max={todayISO}
+          onChange={(e) => handleDateChange(e.target.value)}
+          style={{
+            backgroundColor: 'var(--hearth-surface-soft)',
+            borderColor: 'var(--hearth-border)',
+            color: 'var(--hearth-text)',
+          }}
+          className="rounded-xl border px-3 py-1.5 text-sm focus:outline-none"
         />
       </div>
 
       {/* เลือกสีอารมณ์แบบแถวเดียว */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs text-[#8C7F72] mr-1">โทนอารมณ์วันนี้:</span>
+        <span
+          style={{ color: 'var(--hearth-muted)' }}
+          className="text-xs mr-1"
+        >
+          โทนอารมณ์วันนี้:
+        </span>
         {MOOD_OPTIONS.map((mood) => {
           const active = mood.key === moodKey;
           return (
@@ -84,14 +122,21 @@ export default function DeepJournal({ onSave, isSaving = false }) {
               key={mood.key}
               type="button"
               onClick={() => setMoodKey(mood.key)}
-              style={{
-                borderColor: active ? mood.color : undefined,
-                backgroundColor: active ? mood.bgSoft : undefined,
-              }}
-              className={`flex items-center gap-1 rounded-full border px-3 py-1 text-xs transition ${
+              style={
                 active
-                  ? 'font-medium text-[#3A322A]'
-                  : 'border-[#E6DFD3] dark:border-[#363029] text-[#7A6E62] dark:text-[#B5ABA0] hover:border-[#C89B6E]'
+                  ? {
+                      borderColor: 'var(--hearth-accent)',
+                      backgroundColor: 'var(--hearth-surface-soft)',
+                      color: 'var(--hearth-text)',
+                    }
+                  : {
+                      borderColor: 'var(--hearth-border)',
+                      backgroundColor: 'var(--hearth-bg)',
+                      color: 'var(--hearth-muted)',
+                    }
+              }
+              className={`flex items-center gap-1 rounded-full border px-3 py-1 text-xs transition ${
+                active ? 'font-medium ring-2 ring-[#A986F7]/25' : 'hover:opacity-90'
               }`}
             >
               <span>{mood.emoji}</span>
@@ -102,13 +147,27 @@ export default function DeepJournal({ onSave, isSaving = false }) {
       </div>
 
       {/* กล่องสุ่มคำถามชวนคิด */}
-      <div className="rounded-2xl bg-[#F7F1E6] dark:bg-[#28231D] border border-[#EAE0CE] dark:border-[#3C342B] p-4 flex items-start justify-between gap-3">
+      <div
+        style={{
+          backgroundColor: 'var(--hearth-surface-soft)',
+          borderColor: 'var(--hearth-border)',
+        }}
+        className="rounded-2xl border p-4 flex items-start justify-between gap-3"
+      >
         <div className="space-y-1">
-          <span className="text-[11px] font-medium uppercase tracking-wide text-[#B08357]">
+          <span
+            style={{ color: 'var(--hearth-accent)' }}
+            className="text-[11px] font-medium uppercase tracking-wide"
+          >
             คำถามชวนคิด
           </span>
-          <p className="text-sm text-[#4A4036] dark:text-[#EDE6DC] leading-relaxed">
-            {usePrompt ? prompt : 'ปิดคำถามชวนคิดอยู่ — เขียนเรื่องที่คุณอยากเล่าได้อิสระเลย'}
+          <p
+            style={{ color: 'var(--hearth-text)' }}
+            className="text-sm leading-relaxed"
+          >
+            {usePrompt
+              ? prompt
+              : 'ปิดคำถามชวนคิดอยู่ — เขียนเรื่องที่คุณอยากเล่าได้อิสระเลย'}
           </p>
         </div>
 
@@ -117,7 +176,12 @@ export default function DeepJournal({ onSave, isSaving = false }) {
             type="button"
             onClick={handleShufflePrompt}
             title="สุ่มคำถามใหม่"
-            className="p-2 rounded-xl bg-[#FFFDF9] dark:bg-[#1F1B18] border border-[#E0D5C3] dark:border-[#3F372E] text-[#6E5641] dark:text-[#E0C8A8] hover:border-[#C89B6E] transition"
+            style={{
+              backgroundColor: 'var(--hearth-surface)',
+              borderColor: 'var(--hearth-border)',
+              color: 'var(--hearth-accent)',
+            }}
+            className="p-2 rounded-xl border hover:opacity-90 transition"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -131,9 +195,17 @@ export default function DeepJournal({ onSave, isSaving = false }) {
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="ค่อยๆ เริ่มพิมพ์ตรงนี้... วันนี้มีอะไรที่อยากเล่า หรืออยากวางทิ้งไว้ก่อนนอนไหม?"
-          className="w-full rounded-2xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FAF7F2]/50 dark:bg-[#24201C] p-5 text-[15px] leading-relaxed text-[#3A322A] dark:text-[#F0EAE1] placeholder:text-[#A3988C] focus:outline-none focus:border-[#C89B6E] resize-y"
+          style={{
+            backgroundColor: 'var(--hearth-bg)',
+            borderColor: 'var(--hearth-border)',
+            color: 'var(--hearth-text)',
+          }}
+          className="w-full rounded-2xl border p-5 text-[15px] leading-relaxed focus:outline-none resize-y"
         />
-        <div className="flex justify-end text-[11px] text-[#9C9083]">
+        <div
+          style={{ color: 'var(--hearth-muted)' }}
+          className="flex justify-end text-[11px]"
+        >
           {content.length} ตัวอักษร
         </div>
       </div>
@@ -145,10 +217,18 @@ export default function DeepJournal({ onSave, isSaving = false }) {
       <button
         type="submit"
         disabled={isSaving || (!content.trim() && images.length === 0)}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#6E5641] hover:bg-[#5B4634] disabled:opacity-50 text-[#FFFDF9] py-3 text-sm font-medium transition shadow-sm"
+        style={{
+          background:
+            'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+        }}
+        className="w-full flex items-center justify-center gap-2 rounded-2xl disabled:opacity-50 text-white py-3 text-sm font-medium transition shadow-sm hover:opacity-95"
       >
         <Check className="w-4 h-4" />
-        {isSaving ? 'กำลังเก็บไว้ใน Hearth...' : 'เก็บบันทึกนี้ไว้ในห้องพักใจ'}
+        {isSaving
+          ? 'กำลังเก็บไว้ใน Hearth...'
+          : activeDate === todayISO
+          ? 'เก็บบันทึกนี้ไว้ในห้องพักใจ'
+          : `เก็บบันทึกวันที่ ${activeDate} ไว้ในห้องพักใจ`}
       </button>
     </form>
   );
