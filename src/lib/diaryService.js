@@ -1,4 +1,5 @@
 import { supabase, DIARY_IMAGE_BUCKET, isSupabaseConfigured } from './supabase';
+import { DEFAULT_SCORE_BY_GROUP } from '../utils/moodConfig';
 
 async function attachSignedImageUrls(entries) {
   if (!Array.isArray(entries) || entries.length === 0) return [];
@@ -41,6 +42,116 @@ async function attachSignedImageUrls(entries) {
     };
   });
 }
+
+// แปลงแถวจากตาราง custom_moods ให้หน้าตาตรงกับ MOOD_OPTIONS ใน moodConfig.js
+function normalizeCustomMood(row) {
+  const groupId = row.group_id || 'calm';
+  const fallbackScore = DEFAULT_SCORE_BY_GROUP[groupId] || [5, 7];
+
+  return {
+    id: row.id,
+    key: row.key,
+    shortLabel: row.short_label,
+    label: row.label || row.short_label,
+    emoji: row.emoji || '✨',
+    group: groupId,
+    color: row.color || '#A986F7',
+    bgSoft: row.bg_soft || `${row.color || '#A986F7'}24`,
+    scoreRange: [
+      Number.isFinite(row.score_min) ? row.score_min : fallbackScore[0],
+      Number.isFinite(row.score_max) ? row.score_max : fallbackScore[1],
+    ],
+    nuance: row.nuance || '',
+    isCustom: true,
+  };
+}
+
+// ========================
+// Custom Moods (Supabase)
+// ========================
+
+export async function fetchCustomMoods(profileId = null) {
+  if (!isSupabaseConfigured) {
+    return [];
+  }
+
+  let query = supabase
+    .from('custom_moods')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (profileId) {
+    query = query.eq('profile_id', profileId);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error('Error fetching custom moods:', error.message);
+    return [];
+  }
+
+  return (data || []).map(normalizeCustomMood);
+}
+
+export async function createCustomMood(
+  { shortLabel, emoji = '✨', group = 'calm', color = '#A986F7', nuance = '' },
+  profileId = null
+) {
+  if (!isSupabaseConfigured) {
+    throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase');
+  }
+
+  const cleanedLabel = shortLabel.trim();
+  if (!cleanedLabel) {
+    throw new Error('กรุณาใส่ชื่ออารมณ์');
+  }
+
+  const scoreRange = DEFAULT_SCORE_BY_GROUP[group] || [5, 7];
+  const uniqueKey = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+  const payload = {
+    profile_id: profileId,
+    key: uniqueKey,
+    short_label: cleanedLabel,
+    label: cleanedLabel,
+    emoji: emoji.trim() || '✨',
+    group_id: group,
+    color,
+    bg_soft: `${color}24`,
+    score_min: scoreRange[0],
+    score_max: scoreRange[1],
+    nuance: nuance.trim(),
+  };
+
+  const { data, error } = await supabase
+    .from('custom_moods')
+    .insert(payload)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`เพิ่มอารมณ์ไม่สำเร็จ: ${error.message}`);
+  }
+
+  return normalizeCustomMood(data);
+}
+
+export async function deleteCustomMood(id) {
+  if (!isSupabaseConfigured) {
+    throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase');
+  }
+
+  const { error } = await supabase.from('custom_moods').delete().eq('id', id);
+
+  if (error) {
+    throw new Error(`ลบอารมณ์ไม่สำเร็จ: ${error.message}`);
+  }
+}
+
+// ========================
+// Diary Entries & Images
+// ========================
 
 export async function saveDiaryEntry(entryData, profileId = null) {
   if (!isSupabaseConfigured) {
