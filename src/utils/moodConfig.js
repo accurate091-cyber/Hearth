@@ -6,39 +6,40 @@ export const MOOD_GROUPS = [
   { id: 'bright', label: 'สว่าง / มีแรง' },
 ];
 
+// ค่าคะแนนพลังใจเริ่มต้นตามกลุ่ม (ใช้ตอนผู้ใช้กดเพิ่ม Mood เอง)
+export const DEFAULT_SCORE_BY_GROUP = {
+  heavy: [2, 4],
+  fog: [3, 5],
+  calm: [6, 8],
+  bright: [8, 10],
+};
+
+// จานสีพาสเทล / ยูนิคอร์น สำหรับให้จิ้มเลือกตอนเพิ่ม Mood เอง
+export const CUSTOM_MOOD_COLORS = [
+  '#A986F7',
+  '#F48FB1',
+  '#7AA0B2',
+  '#6D9886',
+  '#E09F3E',
+  '#D46A6A',
+  '#5C6BC0',
+  '#4CA1A3',
+  '#B57EDC',
+  '#C89B6E',
+];
+
 export const MOOD_OPTIONS = [
+  // --- 1. หม่น / หน่วง (heavy) — 7 อารมณ์ ---
   {
     key: 'melancholy',
-    shortLabel: 'หม่นลึก',
-    label: 'หม่นลึก / เศร้าแบบไม่มีสาเหตุ',
+    shortLabel: 'เซื่องซึม',
+    label: 'เซื่องซึม / เศร้าแบบไม่มีสาเหตุ',
     emoji: '🪫',
     group: 'heavy',
     color: '#6C7A89',
     bgSoft: '#EEF1F4',
     scoreRange: [2, 4],
     nuance: 'เศร้าหรือหน่วงโดยไม่รู้ว่าเริ่มจากตรงไหน แค่วันนี้มันไม่สดใส',
-  },
-  {
-    key: 'foggy',
-    shortLabel: 'เบลอ / หัวตื้อ',
-    label: 'เบลอ / หัวตื้อ',
-    emoji: '🌫️',
-    group: 'fog',
-    color: '#7F8C8D',
-    bgSoft: '#F0F2F2',
-    scoreRange: [3, 5],
-    nuance: 'คิดอะไรไม่ออก เหมือนมองทุกอย่างผ่านม่านบาง ๆ',
-  },
-  {
-    key: 'scattered',
-    shortLabel: 'โฟกัสหลุด',
-    label: 'ฟุ้งซ่าน / โฟกัสหลุด',
-    emoji: '🌀',
-    group: 'fog',
-    color: '#8E7CC3',
-    bgSoft: '#F3F0FA',
-    scoreRange: [3, 5],
-    nuance: 'ใจไม่อยู่กับเนื้อกับตัว เปิดหลายเรื่องในหัวพร้อมกันแต่จับไม่ได้สักอย่าง',
   },
   {
     key: 'drained',
@@ -74,6 +75,63 @@ export const MOOD_OPTIONS = [
     nuance: 'นิดเดียวก็สะเทือน อยากอยู่ในมุมเงียบ ๆ ของตัวเอง',
   },
   {
+    key: 'frustrated',
+    shortLabel: 'หงุดหงิด / ตึงเครียด',
+    label: 'หงุดหงิด / ตึงเครียด',
+    emoji: '😤',
+    group: 'heavy',
+    color: '#D46A6A',
+    bgSoft: '#FDECEC',
+    scoreRange: [2, 4],
+    nuance: 'ขัดใจ อารมณ์ตึง ๆ หรืออยากระบายกับเรื่องที่ไม่ได้ดั่งใจ',
+  },
+  {
+    key: 'lonely',
+    shortLabel: 'อ้างว้าง',
+    label: 'อ้างว้าง / โหวง',
+    emoji: '🌙',
+    group: 'heavy',
+    color: '#5C6BC0',
+    bgSoft: '#ECEEFB',
+    scoreRange: [2, 4],
+    nuance: 'อยู่ท่ามกลางผู้คนหรืออยู่คนเดียว แต่รู้สึกเหมือนไม่มีใครเข้าใจอยู่ตรงนี้',
+  },
+  {
+    key: 'guilty',
+    shortLabel: 'รู้สึกผิดกับตัวเอง',
+    label: 'รู้สึกผิด / โทษตัวเอง',
+    emoji: '⚖️',
+    group: 'heavy',
+    color: '#8D7B68',
+    bgSoft: '#F4EFEA',
+    scoreRange: [2, 4],
+    nuance: 'คิดวนกับสิ่งที่ผ่านไปแล้วว่าเราน่าจะทำได้ดีกว่านี้',
+  },
+
+  // --- 2. ฟุ้ง / เบลอ (fog) — 7 อารมณ์ ---
+  {
+    key: 'foggy',
+    shortLabel: 'เบลอ',
+    label: 'เบลอ',
+    emoji: '🌫️',
+    group: 'fog',
+    color: '#7F8C8D',
+    bgSoft: '#F0F2F2',
+    scoreRange: [3, 5],
+    nuance: 'คิดอะไรไม่ออก เหมือนมองทุกอย่างผ่านม่านบาง ๆ',
+  },
+  {
+    key: 'scattered',
+    shortLabel: 'โฟกัสหลุด',
+    label: 'ฟุ้งซ่าน / โฟกัสหลุด',
+    emoji: '🌀',
+    group: 'fog',
+    color: '#8E7CC3',
+    bgSoft: '#F3F0FA',
+    scoreRange: [3, 5],
+    nuance: 'ใจไม่อยู่กับเนื้อกับตัว เปิดหลายเรื่องในหัวพร้อมกันแต่จับไม่ได้สักอย่าง',
+  },
+  {
     key: 'uneasy',
     shortLabel: 'ระแวงรางๆ',
     label: 'ประหม่า / กังวลราง ๆ',
@@ -95,6 +153,41 @@ export const MOOD_OPTIONS = [
     scoreRange: [4, 6],
     nuance: 'วันนี้ขอแค่รับรู้ว่าความรู้สึกนี้มีอยู่จริง ยังไม่ต้องตั้งชื่อให้มันก็ได้',
   },
+  {
+    key: 'overwhelmed_heavy',
+    shortLabel: 'ถาโถม',
+    label: 'ถาโถม / รุมเร้าจนล้น',
+    emoji: '🌊',
+    group: 'fog',
+    color: '#5B8FB9',
+    bgSoft: '#EBF3F9',
+    scoreRange: [2, 4],
+    nuance: 'เรื่อง งาน หรืออารมณ์เข้ามาพร้อมกันเยอะจนตั้งตัวไม่ทัน อยากหยุดทุกอย่างไว้ก่อน',
+  },
+  {
+    key: 'numb',
+    shortLabel: 'ชา ๆ / ว่างเปล่า',
+    label: 'ชา ๆ / ว่างเปล่า',
+    emoji: '🧊',
+    group: 'fog',
+    color: '#7895B2',
+    bgSoft: '#EFF4F8',
+    scoreRange: [3, 5],
+    nuance: 'ไม่เศร้ามากและไม่ได้ดีใจ แค่รู้สึกเหมือนปิดสวิตช์ความรู้สึกชั่วคราว',
+  },
+  {
+    key: 'restless',
+    shortLabel: 'กระสับกระส่าย',
+    label: 'กระสับกระส่าย',
+    emoji: '⚡',
+    group: 'fog',
+    color: '#C79A3B',
+    bgSoft: '#FDF5E4',
+    scoreRange: [4, 6],
+    nuance: 'อยากทำอะไรสักอย่างแต่ก็ไม่อยากทำ ใจมันไม่นิ่งพอจะพักเฉย ๆ',
+  },
+
+  // --- 3. สงบ / ฟื้นตัว (calm) — 5 อารมณ์ ---
   {
     key: 'calm',
     shortLabel: 'สงบนิ่ง',
@@ -118,6 +211,41 @@ export const MOOD_OPTIONS = [
     nuance: 'วางเรื่องหนักบางอย่างลงได้ชั่วคราว',
   },
   {
+    key: 'grounded',
+    shortLabel: 'อยู่กับปัจจุบัน',
+    label: 'อยู่กับปัจจุบัน / ตั้งหลักได้',
+    emoji: '🌿',
+    group: 'calm',
+    color: '#4F8A6B',
+    bgSoft: '#E9F4EE',
+    scoreRange: [6, 8],
+    nuance: 'ใจกลับมาอยู่กับตรงหน้า ไม่หลุดไปกังวลอนาคตหรือจมกับอดีต',
+  },
+  {
+    key: 'accepting',
+    shortLabel: 'ยอมรับได้ / ปล่อยวาง',
+    label: 'ยอมรับได้ / ปล่อยวาง',
+    emoji: '🕊️',
+    group: 'calm',
+    color: '#6D9886',
+    bgSoft: '#ECF5F1',
+    scoreRange: [6, 8],
+    nuance: 'เรื่องบางอย่างอาจยังไม่คลี่คลาย แต่ใจเริ่มโอเคที่จะปล่อยให้มันเป็นไป',
+  },
+  {
+    key: 'recharged',
+    shortLabel: 'ชาร์จพลัง',
+    label: 'ชาร์จพลัง / แบตเริ่มเต็ม',
+    emoji: '🔋',
+    group: 'calm',
+    color: '#4CA1A3',
+    bgSoft: '#E7F5F5',
+    scoreRange: [7, 9],
+    nuance: 'ได้พักเต็มที่หรือได้ทำอะไรให้ตัวเอง จนรู้สึกว่าแบตใจเริ่มกลับมา',
+  },
+
+  // --- 4. สว่าง / มีแรง (bright) — 7 อารมณ์ ---
+  {
     key: 'warm',
     shortLabel: 'อุ่นใจ',
     label: 'อุ่นใจ / ซาบซึ้ง',
@@ -139,18 +267,81 @@ export const MOOD_OPTIONS = [
     scoreRange: [8, 10],
     nuance: 'หัวโล่ง พร้อมอยู่กับปัจจุบันและไปต่อได้เต็มที่',
   },
+  {
+    key: 'proud',
+    shortLabel: 'ภูมิใจในตัวเอง',
+    label: 'ภูมิใจในตัวเอง',
+    emoji: '🏆',
+    group: 'bright',
+    color: '#E09F3E',
+    bgSoft: '#FEF5E4',
+    scoreRange: [8, 10],
+    nuance: 'แม้จะเป็นเรื่องเล็ก ๆ แต่วันนี้ก็ทำได้สำเร็จและอยากชมตัวเอง',
+  },
+  {
+    key: 'grateful',
+    shortLabel: 'ขอบคุณ / ซาบซึ้ง',
+    label: 'ขอบคุณ / ซาบซึ้งใจ',
+    emoji: '🙏',
+    group: 'bright',
+    color: '#D9829B',
+    bgSoft: '#FDEEF3',
+    scoreRange: [8, 10],
+    nuance: 'มองเห็นสิ่งดี ๆ รอบตัวแล้วรู้สึกขอบคุณที่มีมันอยู่',
+  },
+  {
+    key: 'playful',
+    shortLabel: 'อารมณ์ดี / ขี้เล่น',
+    label: 'อารมณ์ดี / ขี้เล่น',
+    emoji: '🦄',
+    group: 'bright',
+    color: '#B57EDC',
+    bgSoft: '#F6EEFC',
+    scoreRange: [8, 10],
+    nuance: 'วันนี้ใจเบา หัวเราะง่าย อยากสนุกกับเรื่องเล็ก ๆ น้อย ๆ',
+  },
+  {
+    key: 'inspired',
+    shortLabel: 'มีไฟ / ได้ไอเดีย',
+    label: 'มีไฟ / ได้ไอเดียใหม่',
+    emoji: '💡',
+    group: 'bright',
+    color: '#E6B84C',
+    bgSoft: '#FFF9E6',
+    scoreRange: [8, 10],
+    nuance: 'มีแรงบันดาลใจใหม่ ๆ รู้สึกอยากลองลงมือทำอะไรสักอย่าง',
+  },
+  {
+    key: 'overwhelmed_joy',
+    shortLabel: 'อิ่มเอมใจ',
+    label: 'อิ่มเอมใจ / ตื้นตันจนล้น',
+    emoji: '💖',
+    group: 'bright',
+    color: '#E07A9A',
+    bgSoft: '#FDF0F4',
+    scoreRange: [8, 10],
+    nuance: 'ดีใจ ซาบซึ้ง หรือมีความสุขมากจนรู้สึกเต็มตื้นไปทั้งใจ',
+  },
 ];
 
-export const MOOD_MAP = Object.fromEntries(
-  MOOD_OPTIONS.map((mood) => [mood.key, mood])
-);
+// สร้าง Map รวมอารมณ์มาตรฐาน + อารมณ์ที่ผู้ใช้เพิ่มเอง (จาก Supabase)
+export function buildMoodMap(customMoods = []) {
+  const map = Object.fromEntries(
+    [...MOOD_OPTIONS, ...customMoods].map((mood) => [mood.key, mood])
+  );
 
-// เผื่อมี entry เก่าจากรอบก่อนที่ยังใช้คีย์เดิม
-MOOD_MAP.happy = MOOD_MAP.warm;
-MOOD_MAP.okay = MOOD_MAP.indescribable;
-MOOD_MAP.tired = MOOD_MAP.drained;
-MOOD_MAP.stressed = MOOD_MAP.scattered;
-MOOD_MAP.sad = MOOD_MAP.melancholy;
+  // คงคีย์เก่าจากรอบก่อนเพื่อไม่ให้บันทึกเดิมพัง
+  map.happy = map.warm;
+  map.okay = map.indescribable;
+  map.tired = map.drained;
+  map.stressed = map.scattered;
+  map.sad = map.melancholy;
+  map.overwhelmed = map.overwhelmed_heavy;
+
+  return map;
+}
+
+export const MOOD_MAP = buildMoodMap();
 
 export const DEFAULT_TAGS = [
   '#เศร้าแบบไม่มีเหตุผล',
@@ -159,7 +350,11 @@ export const DEFAULT_TAGS = [
   '#เบลอ',
   '#คิดไม่ออก',
   '#ใจลอย',
+  '#ต้องการที่ระบาย',
+  '#ท้อ',
+  '#ผิดหวัง',
   '#แบตใจหมด',
+  '#บอกใครไม่ได้',
   '#ล้าสะสม',
   '#ค้างคา',
   '#อยากพักเงียบๆ',
