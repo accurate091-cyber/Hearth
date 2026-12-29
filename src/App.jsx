@@ -282,8 +282,9 @@ export default function App() {
         {activeMode === 'quick' ? (
           <QuickCheckIn
             selectedDate={selectedDate}
-            onSave={handleSaveEntry}
-            isSaving={isSaving}
+  onSelectDate={setSelectedDate}
+  onSave={handleSaveEntry}
+  isSaving={isSaving}
           />
         ) : activeMode === 'deep' ? (
           <DeepJournal
