@@ -7,10 +7,26 @@ import {
 } from '../../utils/moodConfig';
 import ImageDropzone from './ImageDropzone';
 
-export default function QuickCheckIn({ onSave, isSaving = false }) {
-  const [selectedDate, setSelectedDate] = useState(() =>
-    new Date().toISOString().split('T')[0]
-  );
+export default function QuickCheckIn({
+  selectedDate: propDate,
+  onSelectDate,
+  onSave,
+  isSaving = false,
+}) {
+  const todayISO = new Date().toISOString().split('T')[0];
+  const [localDate, setLocalDate] = useState(todayISO);
+
+  // ใช้ค่าจาก App.tsx เป็นหลัก ถ้าไม่ได้ส่งมาค่อยใช้ state ภายใน
+  const activeDate = propDate || localDate;
+  const handleDateChange = (nextDate) => {
+    const validDate = nextDate || todayISO;
+    if (onSelectDate) {
+      onSelectDate(validDate);
+    } else {
+      setLocalDate(validDate);
+    }
+  };
+
   const [activeGroup, setActiveGroup] = useState('all');
   const [selectedMoods, setSelectedMoods] = useState(['indescribable']);
   const [moodScore, setMoodScore] = useState(5);
@@ -92,7 +108,7 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
     const mergedTags = Array.from(new Set([...selectedTags, ...extraMoodTags]));
 
     await onSave({
-      entry_date: selectedDate,
+      entry_date: activeDate,
       mode: 'quick',
       mood_key: primaryMoodKey,
       mood_score: moodScore,
@@ -138,8 +154,9 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
 
         <input
           type="date"
-          value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
+          value={activeDate}
+          max={todayISO}
+          onChange={(e) => handleDateChange(e.target.value)}
           style={{
             backgroundColor: 'var(--hearth-surface-soft)',
             borderColor: 'var(--hearth-border)',
@@ -416,7 +433,11 @@ export default function QuickCheckIn({ onSave, isSaving = false }) {
         className="w-full flex items-center justify-center gap-2 rounded-2xl disabled:opacity-60 text-white py-3 text-sm font-medium transition shadow-sm hover:opacity-95"
       >
         <Check className="w-4 h-4" />
-        {isSaving ? 'กำลังเก็บไว้ใน Hearth...' : 'บันทึกความรู้สึกวันนี้'}
+        {isSaving
+          ? 'กำลังเก็บไว้ใน Hearth...'
+          : activeDate === todayISO
+          ? 'บันทึกความรู้สึกวันนี้'
+          : `บันทึกความรู้สึกวันที่ ${activeDate}`}
       </button>
     </form>
   );
