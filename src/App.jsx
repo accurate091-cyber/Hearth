@@ -114,7 +114,7 @@ export default function App() {
         tags: entryData.tags || [],
       });
       setRefreshKey((prev) => prev + 1);
-      setToast(`เก็บความรู้สึกของวันที่ ${entryDate} ไว้ใน Hearth เรียบร้อยแล้ว 🦄`);
+      setToast(`เก็บความรู้สึกของวันที่ ${entryDate} ไว้ใน Hearth เรียบร้อยแล้ว`);
     } catch (err) {
       setToast(err.message || 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
     } finally {
@@ -150,17 +150,11 @@ export default function App() {
       >
         <div className="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div
-              style={{
-                background: isDark
-                  ? 'linear-gradient(135deg, #3B245E, #233B63)'
-                  : 'linear-gradient(135deg, #F5DCFF, #DCEEFF)',
-                color: isDark ? '#E9D5FF' : '#6D47C7',
-              }}
-              className="w-9 h-9 rounded-2xl flex items-center justify-center text-base shadow-sm"
-            >
-              🦄
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}hearth-icon.png`}
+              alt="Hearth"
+              className="w-9 h-9 rounded-2xl object-cover shadow-sm shrink-0"
+            />
             <div>
               <h1 className="text-base font-semibold leading-tight">Hearth</h1>
               <p style={{ color: 'var(--hearth-muted)' }} className="text-[11px]">
