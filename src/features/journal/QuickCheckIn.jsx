@@ -1,22 +1,27 @@
 import { useState } from 'react';
-import { Check, Sparkles, Plus, X } from 'lucide-react';
+import { Check, Sparkles, Plus, X, Trash2 } from 'lucide-react';
 import {
   MOOD_OPTIONS,
   MOOD_GROUPS,
   DEFAULT_TAGS,
+  CUSTOM_MOOD_COLORS,
 } from '../../utils/moodConfig';
 import ImageDropzone from './ImageDropzone';
+
+const QUICK_EMOJIS = ['✨', '🌙', '💭', '🫂', '🫧', '🔥', '🌈', '🍵', '🦋', '💫', '😵‍💫', '🥳'];
 
 export default function QuickCheckIn({
   selectedDate: propDate,
   onSelectDate,
   onSave,
   isSaving = false,
+  moodOptions = MOOD_OPTIONS,
+  onAddMood,
+  onDeleteMood,
 }) {
   const todayISO = new Date().toISOString().split('T')[0];
   const [localDate, setLocalDate] = useState(todayISO);
 
-  // ใช้ค่าจาก App.tsx เป็นหลัก ถ้าไม่ได้ส่งมาค่อยใช้ state ภายใน
   const activeDate = propDate || localDate;
   const handleDateChange = (nextDate) => {
     const validDate = nextDate || todayISO;
@@ -35,32 +40,41 @@ export default function QuickCheckIn({
   const [content, setContent] = useState('');
   const [images, setImages] = useState([]);
 
+  // state สำหรับฟอร์มเพิ่ม Mood เอง
+  const [showAddMood, setShowAddMood] = useState(false);
+  const [newMoodLabel, setNewMoodLabel] = useState('');
+  const [newMoodEmoji, setNewMoodEmoji] = useState('✨');
+  const [newMoodGroup, setNewMoodGroup] = useState('calm');
+  const [newMoodColor, setNewMoodColor] = useState(CUSTOM_MOOD_COLORS[0]);
+  const [newMoodNuance, setNewMoodNuance] = useState('');
+  const [isAddingMood, setIsAddingMood] = useState(false);
+
+  const allMoods = moodOptions.length > 0 ? moodOptions : MOOD_OPTIONS;
+
   const primaryMoodKey = selectedMoods[0] || 'indescribable';
   const activeMood =
-    MOOD_OPTIONS.find((m) => m.key === primaryMoodKey) || MOOD_OPTIONS[0];
+    allMoods.find((m) => m.key === primaryMoodKey) || allMoods[0];
 
   const selectedMoodObjects = selectedMoods
-    .map((key) => MOOD_OPTIONS.find((m) => m.key === key))
+    .map((key) => allMoods.find((m) => m.key === key))
     .filter(Boolean);
 
   const visibleMoods =
     activeGroup === 'all'
-      ? MOOD_OPTIONS
-      : MOOD_OPTIONS.filter((m) => m.group === activeGroup);
+      ? allMoods
+      : allMoods.filter((m) => m.group === activeGroup);
 
   const toggleMood = (mood) => {
     setSelectedMoods((prev) => {
       const exists = prev.includes(mood.key);
       if (exists) {
-        // กันไม่ให้ว่างสนิท อย่างน้อยเหลือ 1 อัน
         if (prev.length === 1) return prev;
         return prev.filter((k) => k !== mood.key);
       }
       const next = [...prev, mood.key];
-      // ปรับคะแนนกลางๆ เฉลี่ยตามอารมณ์ที่เลือกทั้งหมด
       const avg = Math.round(
         next.reduce((sum, key) => {
-          const item = MOOD_OPTIONS.find((m) => m.key === key);
+          const item = allMoods.find((m) => m.key === key);
           if (!item) return sum + 5;
           return sum + (item.scoreRange[0] + item.scoreRange[1]) / 2;
         }, 0) / next.length
@@ -74,6 +88,43 @@ export default function QuickCheckIn({
     setSelectedMoods((prev) =>
       prev.length <= 1 ? prev : prev.filter((k) => k !== key)
     );
+  };
+
+  const handleCreateMood = async () => {
+    if (!onAddMood || !newMoodLabel.trim()) return;
+    try {
+      setIsAddingMood(true);
+      const created = await onAddMood({
+        shortLabel: newMoodLabel.trim(),
+        emoji: newMoodEmoji.trim() || '✨',
+        group: newMoodGroup,
+        color: newMoodColor,
+        nuance: newMoodNuance.trim(),
+      });
+      if (created?.key) {
+        setSelectedMoods((prev) => [...prev, created.key]);
+      }
+      setNewMoodLabel('');
+      setNewMoodEmoji('✨');
+      setNewMoodNuance('');
+      setShowAddMood(false);
+    } finally {
+      setIsAddingMood(false);
+    }
+  };
+
+  const handleDeleteCustomMood = async (e, mood) => {
+    e.stopPropagation();
+    if (!onDeleteMood || !mood.id) return;
+    const confirmed = window.confirm(
+      `ต้องการลบอารมณ์ "${mood.emoji} ${mood.shortLabel}" ใช่ไหม?`
+    );
+    if (!confirmed) return;
+    await onDeleteMood(mood.id);
+    setSelectedMoods((prev) => {
+      const next = prev.filter((k) => k !== mood.key);
+      return next.length > 0 ? next : ['indescribable'];
+    });
   };
 
   const toggleTag = (tag) => {
@@ -100,7 +151,6 @@ export default function QuickCheckIn({
     e.preventDefault();
     if (!onSave) return;
 
-    // เก็บอารมณ์รองไว้ใน tags เพื่อไม่ให้ข้อมูลหายและไม่ต้องแก้ตาราง Supabase เดิม
     const extraMoodTags = selectedMoodObjects
       .slice(1)
       .map((m) => `#${m.shortLabel}`);
@@ -203,7 +253,7 @@ export default function QuickCheckIn({
           </div>
         </div>
 
-        {/* แถบสรุปอารมณ์ที่เลือกไว้ (ค้างไว้ตลอดแม้สลับหมวด) */}
+        {/* แถบสรุปอารมณ์ที่เลือกไว้ */}
         {selectedMoodObjects.length > 0 && (
           <div
             style={{
@@ -245,6 +295,7 @@ export default function QuickCheckIn({
           </div>
         )}
 
+        {/* กริดปุ่มอารมณ์ + ปุ่มเพิ่ม Mood */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {visibleMoods.map((mood) => {
             const isSelected = selectedMoods.includes(mood.key);
@@ -266,6 +317,17 @@ export default function QuickCheckIn({
                   isSelected ? 'ring-2 ring-[#A986F7]/30' : 'hover:opacity-90'
                 }`}
               >
+                {mood.isCustom && onDeleteMood && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    onClick={(e) => handleDeleteCustomMood(e, mood)}
+                    title="ลบอารมณ์นี้"
+                    className="absolute top-2 left-2 p-0.5 rounded-md opacity-45 hover:opacity-100 hover:text-rose-500 transition"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </span>
+                )}
                 {isSelected && (
                   <span
                     style={{
@@ -282,7 +344,175 @@ export default function QuickCheckIn({
               </button>
             );
           })}
+
+          {onAddMood && (
+            <button
+              type="button"
+              onClick={() => {
+                setNewMoodGroup(activeGroup === 'all' ? 'calm' : activeGroup);
+                setShowAddMood((prev) => !prev);
+              }}
+              style={{
+                borderColor: 'var(--hearth-accent)',
+                backgroundColor: 'var(--hearth-surface-soft)',
+                color: 'var(--hearth-accent)',
+              }}
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed p-3 transition hover:opacity-90"
+            >
+              <Plus className="w-5 h-5" />
+              <span className="text-xs font-medium">เพิ่ม Mood</span>
+            </button>
+          )}
         </div>
+
+        {/* ฟอร์มเพิ่ม Mood เอง (ซิงก์ขึ้น Supabase) */}
+        {showAddMood && onAddMood && (
+          <div
+            style={{
+              backgroundColor: 'var(--hearth-surface-soft)',
+              borderColor: 'var(--hearth-border)',
+            }}
+            className="rounded-2xl border p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold">สร้าง Mood ใหม่ของคุณ</span>
+              <button
+                type="button"
+                onClick={() => setShowAddMood(false)}
+                className="opacity-60 hover:opacity-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input
+                type="text"
+                value={newMoodLabel}
+                onChange={(e) => setNewMoodLabel(e.target.value)}
+                placeholder="ชื่ออารมณ์ เช่น เหงา ๆ"
+                style={{
+                  backgroundColor: 'var(--hearth-bg)',
+                  borderColor: 'var(--hearth-border)',
+                  color: 'var(--hearth-text)',
+                }}
+                className="sm:col-span-2 rounded-xl border px-3 py-2 text-xs focus:outline-none"
+              />
+              <input
+                type="text"
+                value={newMoodEmoji}
+                onChange={(e) => setNewMoodEmoji(e.target.value)}
+                placeholder="อิโมจิ"
+                maxLength={4}
+                style={{
+                  backgroundColor: 'var(--hearth-bg)',
+                  borderColor: 'var(--hearth-border)',
+                  color: 'var(--hearth-text)',
+                }}
+                className="rounded-xl border px-3 py-2 text-xs text-center focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_EMOJIS.map((em) => (
+                <button
+                  key={em}
+                  type="button"
+                  onClick={() => setNewMoodEmoji(em)}
+                  style={{
+                    backgroundColor: 'var(--hearth-bg)',
+                    borderColor:
+                      newMoodEmoji === em
+                        ? 'var(--hearth-accent)'
+                        : 'var(--hearth-border)',
+                  }}
+                  className="w-7 h-7 rounded-lg border text-sm hover:opacity-90 transition"
+                >
+                  {em}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px]" style={{ color: 'var(--hearth-muted)' }}>
+                กลุ่ม:
+              </span>
+              {MOOD_GROUPS.filter((g) => g.id !== 'all').map((g) => {
+                const active = newMoodGroup === g.id;
+                return (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setNewMoodGroup(g.id)}
+                    style={
+                      active
+                        ? {
+                            background:
+                              'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+                            color: '#FFFFFF',
+                            borderColor: 'transparent',
+                          }
+                        : {
+                            backgroundColor: 'var(--hearth-bg)',
+                            borderColor: 'var(--hearth-border)',
+                            color: 'var(--hearth-muted)',
+                          }
+                    }
+                    className="px-2.5 py-1 rounded-full border text-[11px] font-medium transition"
+                  >
+                    {g.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px]" style={{ color: 'var(--hearth-muted)' }}>
+                สี:
+              </span>
+              {CUSTOM_MOOD_COLORS.map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  onClick={() => setNewMoodColor(hex)}
+                  style={{
+                    backgroundColor: hex,
+                    outline:
+                      newMoodColor === hex ? '2px solid var(--hearth-text)' : 'none',
+                    outlineOffset: '2px',
+                  }}
+                  className="w-5 h-5 rounded-full transition"
+                />
+              ))}
+            </div>
+
+            <input
+              type="text"
+              value={newMoodNuance}
+              onChange={(e) => setNewMoodNuance(e.target.value)}
+              placeholder="คำอธิบายสั้น ๆ (ไม่บังคับ)"
+              style={{
+                backgroundColor: 'var(--hearth-bg)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-text)',
+              }}
+              className="w-full rounded-xl border px-3 py-2 text-xs focus:outline-none"
+            />
+
+            <button
+              type="button"
+              onClick={handleCreateMood}
+              disabled={isAddingMood || !newMoodLabel.trim()}
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+              }}
+              className="w-full rounded-xl py-2 text-xs font-medium text-white disabled:opacity-50 transition"
+            >
+              {isAddingMood ? 'กำลังบันทึก...' : 'บันทึก Mood ใหม่'}
+            </button>
+          </div>
+        )}
 
         {/* คำอธิบายเฉดอารมณ์หลักที่เลือก */}
         {activeMood?.nuance && (
