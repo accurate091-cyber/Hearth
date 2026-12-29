@@ -4,11 +4,12 @@ import { supabase, DIARY_IMAGE_BUCKET, isSupabaseConfigured } from './supabase';
  * บันทึกไดอารี่ลงตาราง diary_entries
  * จากนั้นอัปโหลดรูปทั้งหมดใน images[] ขึ้น Supabase Storage (bucket: diary-images)
  * และบันทึกข้อมูลรูปภาพลงตาราง entry_images
- *
- * @param {Object} entryData - ข้อมูลที่ส่งมาจาก QuickCheckIn หรือ DeepJournal
- * @param {string|null} profileId - id ของผู้ใช้จากตาราง profiles (ถ้ามี)
  */
 export async function saveDiaryEntry(entryData, profileId = null) {
+  if (!isSupabaseConfigured) {
+    throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase');
+  }
+
   const {
     entry_date,
     mode,
@@ -20,12 +21,14 @@ export async function saveDiaryEntry(entryData, profileId = null) {
     images = [],
   } = entryData;
 
-  // 1. บันทึกข้อความและอารมณ์ลงตาราง diary_entries ก่อน เพื่อเอา id มาผูกกับรูป
+  const normalizedDate =
+    entry_date || new Date().toISOString().split('T')[0];
+
   const { data: entry, error: entryError } = await supabase
     .from('diary_entries')
     .insert({
       profile_id: profileId,
-      entry_date,
+      entry_date: normalizedDate,
       mode,
       mood_key,
       mood_score,
@@ -40,21 +43,18 @@ export async function saveDiaryEntry(entryData, profileId = null) {
     throw new Error(`บันทึกข้อความไม่สำเร็จ: ${entryError.message}`);
   }
 
-  // 2. ถ้าไม่มีรูปแนบมา ส่งผลลัพธ์กลับได้เลย
   if (!images || images.length === 0) {
     return { entry, savedImages: [] };
   }
 
-  // 3. อัปโหลดรูปภาพขึ้น Storage bucket 'diary-images'
   const uploadedRows = [];
 
   for (const img of images) {
     if (!img.file) continue;
 
-    // ตั้งชื่อไฟล์ไม่ให้ซ้ำกัน แยกตามโฟลเดอร์วันที่/entry_id
     const ext = img.file.name?.split('.').pop() || 'png';
     const fileName = `${crypto.randomUUID()}.${ext}`;
-    const folder = profileId ? `${profileId}/${entry_date}` : entry_date;
+    const folder = profileId ? `${profileId}/${normalizedDate}` : normalizedDate;
     const storagePath = `${folder}/${entry.id}_${fileName}`;
 
     const { error: uploadError } = await supabase.storage
@@ -66,10 +66,9 @@ export async function saveDiaryEntry(entryData, profileId = null) {
 
     if (uploadError) {
       console.error('อัปโหลดรูปไม่สำเร็จ:', uploadError.message);
-      continue; // ข้ามรูปที่พลาด เพื่อให้รูปอื่นและข้อความยังถูกบันทึกต่อได้
+      continue;
     }
 
-    // ดึง Public URL (กรณีตั้ง Private Bucket ให้เก็บ storage_path ไว้สร้าง Signed URL ตอนแสดงผล)
     const { data: publicUrlData } = supabase.storage
       .from(DIARY_IMAGE_BUCKET)
       .getPublicUrl(storagePath);
@@ -82,7 +81,6 @@ export async function saveDiaryEntry(entryData, profileId = null) {
     });
   }
 
-  // 4. บันทึกข้อมูลรูปภาพทั้งหมดลงตาราง entry_images
   let savedImages = [];
   if (uploadedRows.length > 0) {
     const { data: imgData, error: imgInsertError } = await supabase
@@ -101,10 +99,69 @@ export async function saveDiaryEntry(entryData, profileId = null) {
 }
 
 /**
- * ดึงบันทึกความรู้สึกย้อนหลังสำหรับหน้ารีแคป
- * @param {number} days - จำนวนวันย้อนหลัง (ค่าเริ่มต้น 30 วัน)
+ * ดึงบันทึกความรู้สึกย้อนหลังสำหรับหน้ารีแคป (พร้อมรูปภาพถ้ามี)
+ * @param {Object|number} options - จำนวนวันย้อนหลัง หรือ { days, date, monthPrefix }
  */
-export async function fetchDiaryEntries(days = 30) {
+export async function fetchDiaryEntries(options = 30) {
+  if (!isSupabaseConfigured) {
+    return [];
+  }
+
+  const opts =
+    typeof options === 'number' ? { days: options } : options || {};
+  const { days = 30, date = null, monthPrefix = null } = opts;
+
+  let query = supabase
+    .from('diary_entries')
+    .select(
+      `
+      id,
+      entry_date,
+      mode,
+      mood_key,
+      mood_score,
+      tags,
+      prompt_used,
+      content,
+      created_at,
+      entry_images (
+        id,
+        storage_path,
+        image_url,
+        caption
+      )
+    `
+    )
+    .order('entry_date', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (date) {
+    query = query.eq('entry_date', date);
+  } else if (monthPrefix) {
+    query = query
+      .gte('entry_date', `${monthPrefix}-01`)
+      .lte('entry_date', `${monthPrefix}-31`);
+  } else if (days > 0) {
+    const fromDate = new Date();
+    fromDate.setDate(fromDate.getDate() - days);
+    const fromIso = fromDate.toISOString().split('T')[0];
+    query = query.gte('entry_date', fromIso);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    console.error('Error fetching diary entries:', error.message);
+    throw error;
+  }
+
+  return data || [];
+}
+
+/**
+ * ดึงรายการวันที่ที่มีบันทึก เพื่อใช้ทำจุด/ไฮไลต์บนปฏิทินย้อนหลัง
+ */
+export async function fetchEntryDates(days = 90) {
   if (!isSupabaseConfigured) {
     return [];
   }
@@ -115,15 +172,32 @@ export async function fetchDiaryEntries(days = 30) {
 
   const { data, error } = await supabase
     .from('diary_entries')
-    .select('id, entry_date, mode, mood_key, mood_score, tags, content, created_at')
+    .select('entry_date, mood_key')
     .gte('entry_date', fromIso)
-    .order('entry_date', { ascending: false })
-    .order('created_at', { ascending: false });
+    .order('entry_date', { ascending: false });
 
   if (error) {
-    console.error('Error fetching diary entries:', error.message);
+    console.error('Error fetching entry dates:', error.message);
     throw error;
   }
 
   return data || [];
+}
+
+/**
+ * ลบบันทึกย้อนหลังตาม id
+ */
+export async function deleteDiaryEntry(entryId) {
+  if (!isSupabaseConfigured) {
+    throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase');
+  }
+
+  const { error } = await supabase
+    .from('diary_entries')
+    .delete()
+    .eq('id', entryId);
+
+  if (error) {
+    throw new Error(`ลบบันทึกไม่สำเร็จ: ${error.message}`);
+  }
 }
