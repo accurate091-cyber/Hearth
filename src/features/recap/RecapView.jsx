@@ -144,43 +144,81 @@ export default function RecapView({
   return (
     <div className="space-y-5">
       {/* หัวข้อ & ปุ่มเลือกช่วงเวลา */}
-      <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 shadow-sm">
+      <div
+        style={{
+          backgroundColor: 'var(--hearth-surface)',
+          borderColor: 'var(--hearth-border)',
+          color: 'var(--hearth-text)',
+        }}
+        className="rounded-3xl border p-5 shadow-sm transition-colors"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-[#3A322A] dark:text-[#F0EAE1] flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-[#C89B6E]" />
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <BarChart3
+                className="w-4 h-4"
+                style={{ color: 'var(--hearth-accent)' }}
+              />
               รีแคปความรู้สึก
             </h2>
-            <p className="text-xs text-[#8C7F72] mt-0.5">
+            <p
+              style={{ color: 'var(--hearth-muted)' }}
+              className="text-xs mt-0.5"
+            >
               มองย้อนดูเฉดอารมณ์และพลังใจของคุณแบบไม่ตัดสิน
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex gap-1 p-1 rounded-xl bg-[#EFE9DF] dark:bg-[#2A2520]">
-              {RANGE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setRangeMode(opt.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
-                    rangeMode === opt.id
-                      ? 'bg-[#FFFDF9] dark:bg-[#171412] text-[#3A322A] dark:text-[#F0EAE1] shadow-sm'
-                      : 'text-[#7A6E62] dark:text-[#A99F94]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            <div
+              style={{
+                backgroundColor: 'var(--hearth-surface-soft)',
+                borderColor: 'var(--hearth-border)',
+              }}
+              className="flex gap-1 p-1 rounded-xl border"
+            >
+              {RANGE_OPTIONS.map((opt) => {
+                const active = rangeMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setRangeMode(opt.id)}
+                    style={
+                      active
+                        ? {
+                            background:
+                              'linear-gradient(135deg, var(--hearth-accent), var(--hearth-accent-strong))',
+                            color: '#FFFFFF',
+                          }
+                        : {
+                            color: 'var(--hearth-muted)',
+                          }
+                    }
+                    className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
+                      active ? 'shadow-sm' : 'hover:opacity-85'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
 
             <button
               type="button"
               onClick={() => loadEntries(rangeMode)}
               title="รีเฟรชข้อมูล"
-              className="p-2 rounded-xl border border-[#DDD5C7] dark:border-[#3A332C] bg-[#FAF7F2] dark:bg-[#26221E] text-[#6E5641] dark:text-[#E5D5C0] hover:border-[#C89B6E] transition"
+              style={{
+                backgroundColor: 'var(--hearth-surface-soft)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-accent)',
+              }}
+              className="p-2 rounded-xl border hover:opacity-90 transition"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
+              />
             </button>
           </div>
         </div>
@@ -188,20 +226,38 @@ export default function RecapView({
 
       {/* สถานะโหลด / ข้อผิดพลาด / ไม่มีข้อมูล */}
       {loading ? (
-        <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-8 text-center text-sm text-[#8C7F72]">
+        <div
+          style={{
+            backgroundColor: 'var(--hearth-surface)',
+            borderColor: 'var(--hearth-border)',
+            color: 'var(--hearth-muted)',
+          }}
+          className="rounded-3xl border p-8 text-center text-sm"
+        >
           กำลังรวบรวมความทรงจำ...
         </div>
       ) : error ? (
-        <div className="rounded-3xl border border-[#F0CACA] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]">
+        <div className="rounded-3xl border border-rose-300/60 bg-rose-500/10 p-5 text-sm text-rose-500">
           {error}
         </div>
       ) : entries.length === 0 ? (
-        <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-8 text-center space-y-2">
-          <Sparkles className="w-6 h-6 text-[#C89B6E] mx-auto" />
-          <p className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
-            {emptyLabel}
-          </p>
-          <p className="text-xs text-[#8C7F72]">
+        <div
+          style={{
+            backgroundColor: 'var(--hearth-surface)',
+            borderColor: 'var(--hearth-border)',
+            color: 'var(--hearth-text)',
+          }}
+          className="rounded-3xl border p-8 text-center space-y-2"
+        >
+          <Sparkles
+            className="w-6 h-6 mx-auto"
+            style={{ color: 'var(--hearth-accent)' }}
+          />
+          <p className="text-sm font-medium">{emptyLabel}</p>
+          <p
+            style={{ color: 'var(--hearth-muted)' }}
+            className="text-xs"
+          >
             ลองแวะไปเช็กอินความรู้สึกในแท็บ “จดไว” หรือ “เขียนยาว” เพื่อเริ่มสร้างรีแคปของคุณ
           </p>
         </div>
@@ -209,44 +265,91 @@ export default function RecapView({
         <>
           {/* ตัวเลขสรุปย่อ */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-4 shadow-sm">
-              <p className="text-xs text-[#8C7F72]">จำนวนครั้งที่บันทึก</p>
-              <p className="text-2xl font-semibold text-[#3A322A] dark:text-[#F0EAE1] mt-1">
+            <div
+              style={{
+                backgroundColor: 'var(--hearth-surface)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-text)',
+              }}
+              className="rounded-3xl border p-4 shadow-sm"
+            >
+              <p
+                style={{ color: 'var(--hearth-muted)' }}
+                className="text-xs"
+              >
+                จำนวนครั้งที่บันทึก
+              </p>
+              <p className="text-2xl font-semibold mt-1">
                 {entries.length}{' '}
-                <span className="text-xs font-normal text-[#8C7F72]">ครั้ง</span>
+                <span
+                  style={{ color: 'var(--hearth-muted)' }}
+                  className="text-xs font-normal"
+                >
+                  ครั้ง
+                </span>
               </p>
             </div>
-            <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-4 shadow-sm">
-              <p className="text-xs text-[#8C7F72]">พลังใจเฉลี่ย</p>
-              <p className="text-2xl font-semibold text-[#C89B6E] mt-1">
+            <div
+              style={{
+                backgroundColor: 'var(--hearth-surface)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-text)',
+              }}
+              className="rounded-3xl border p-4 shadow-sm"
+            >
+              <p
+                style={{ color: 'var(--hearth-muted)' }}
+                className="text-xs"
+              >
+                พลังใจเฉลี่ย
+              </p>
+              <p
+                style={{ color: 'var(--hearth-accent)' }}
+                className="text-2xl font-semibold mt-1"
+              >
                 {stats.avgScore}{' '}
-                <span className="text-xs font-normal text-[#8C7F72]">/ 10</span>
+                <span
+                  style={{ color: 'var(--hearth-muted)' }}
+                  className="text-xs font-normal"
+                >
+                  / 10
+                </span>
               </p>
             </div>
           </div>
 
           {/* สัดส่วนอารมณ์ */}
-          <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-semibold text-[#3A322A] dark:text-[#F0EAE1]">
+          <div
+            style={{
+              backgroundColor: 'var(--hearth-surface)',
+              borderColor: 'var(--hearth-border)',
+              color: 'var(--hearth-text)',
+            }}
+            className="rounded-3xl border p-5 shadow-sm space-y-3"
+          >
+            <h3 className="text-sm font-semibold">
               เฉดอารมณ์ที่อยู่ด้วยบ่อยที่สุด
             </h3>
             <div className="space-y-2.5">
               {stats.moodBreakdown.map(({ key, count, percent, meta }) => (
                 <div key={key} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#4A4036] dark:text-[#E8E2D9] font-medium">
+                    <span className="font-medium">
                       {meta.emoji} {meta.shortLabel}
                     </span>
-                    <span className="text-[#8C7F72]">
+                    <span style={{ color: 'var(--hearth-muted)' }}>
                       {count} ครั้ง ({percent}%)
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full bg-[#EFE9DF] dark:bg-[#2A2520] overflow-hidden">
+                  <div
+                    style={{ backgroundColor: 'var(--hearth-surface-soft)' }}
+                    className="h-2.5 w-full rounded-full overflow-hidden"
+                  >
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
                         width: `${percent}%`,
-                        backgroundColor: meta.color || '#C89B6E',
+                        backgroundColor: meta.color || 'var(--hearth-accent)',
                       }}
                     />
                   </div>
@@ -257,8 +360,15 @@ export default function RecapView({
 
           {/* กราฟพลังใจรายวัน */}
           {stats.recentDaily.length > 0 && (
-            <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 shadow-sm space-y-3">
-              <h3 className="text-sm font-semibold text-[#3A322A] dark:text-[#F0EAE1]">
+            <div
+              style={{
+                backgroundColor: 'var(--hearth-surface)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-text)',
+              }}
+              className="rounded-3xl border p-5 shadow-sm space-y-3"
+            >
+              <h3 className="text-sm font-semibold">
                 แนวโน้มพลังใจรายวัน (1–10)
               </h3>
               <div className="flex items-end gap-2 h-32 pt-2">
@@ -275,15 +385,26 @@ export default function RecapView({
                     className="flex-1 flex flex-col items-center gap-1 h-full justify-end hover:opacity-80 transition"
                     title={`กดเพื่อดูเฉพาะวันที่ ${item.date} (${item.avg}/10)`}
                   >
-                    <span className="text-[10px] text-[#8C7F72]">{item.avg}</span>
+                    <span
+                      style={{ color: 'var(--hearth-muted)' }}
+                      className="text-[10px]"
+                    >
+                      {item.avg}
+                    </span>
                     <div
                       className="w-full max-w-[28px] rounded-t-lg transition-all"
                       style={{
                         height: `${Math.max(10, (item.avg / 10) * 100)}%`,
-                        backgroundColor: item.meta.color || '#C89B6E',
+                        backgroundColor:
+                          item.meta.color || 'var(--hearth-accent)',
                       }}
                     />
-                    <span className="text-[10px] text-[#9C9083]">{item.shortDate}</span>
+                    <span
+                      style={{ color: 'var(--hearth-muted)' }}
+                      className="text-[10px]"
+                    >
+                      {item.shortDate}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -292,19 +413,37 @@ export default function RecapView({
 
           {/* แฮชแท็กที่เจอบ่อย */}
           {stats.topTags.length > 0 && (
-            <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 shadow-sm space-y-3">
-              <h3 className="text-sm font-semibold text-[#3A322A] dark:text-[#F0EAE1] flex items-center gap-1.5">
-                <Hash className="w-4 h-4 text-[#C89B6E]" />
+            <div
+              style={{
+                backgroundColor: 'var(--hearth-surface)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-text)',
+              }}
+              className="rounded-3xl border p-5 shadow-sm space-y-3"
+            >
+              <h3 className="text-sm font-semibold flex items-center gap-1.5">
+                <Hash
+                  className="w-4 h-4"
+                  style={{ color: 'var(--hearth-accent)' }}
+                />
                 เรื่องหรือภาวะที่ถูกพูดถึงบ่อย
               </h3>
               <div className="flex flex-wrap gap-2">
                 {stats.topTags.map(({ tag, count }) => (
                   <span
                     key={tag}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E0D8CC] dark:border-[#3D362E] bg-[#FAF7F2] dark:bg-[#26221E] px-3 py-1 text-xs text-[#5C4E41] dark:text-[#D9CFC2]"
+                    style={{
+                      backgroundColor: 'var(--hearth-surface-soft)',
+                      borderColor: 'var(--hearth-border)',
+                      color: 'var(--hearth-text)',
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs"
                   >
                     <span>{tag}</span>
-                    <span className="text-[10px] font-semibold text-[#C89B6E]">
+                    <span
+                      style={{ color: 'var(--hearth-accent)' }}
+                      className="text-[10px] font-semibold"
+                    >
                       ×{count}
                     </span>
                   </span>
@@ -314,9 +453,19 @@ export default function RecapView({
           )}
 
           {/* รายการบันทึกย้อนหลัง */}
-          <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-semibold text-[#3A322A] dark:text-[#F0EAE1] flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-[#C89B6E]" />
+          <div
+            style={{
+              backgroundColor: 'var(--hearth-surface)',
+              borderColor: 'var(--hearth-border)',
+              color: 'var(--hearth-text)',
+            }}
+            className="rounded-3xl border p-5 shadow-sm space-y-3"
+          >
+            <h3 className="text-sm font-semibold flex items-center gap-1.5">
+              <Calendar
+                className="w-4 h-4"
+                style={{ color: 'var(--hearth-accent)' }}
+              />
               บันทึกย้อนหลัง
             </h3>
             <div className="space-y-2.5">
@@ -329,14 +478,18 @@ export default function RecapView({
                 return (
                   <div
                     key={entry.id}
-                    className="rounded-2xl border border-[#ECE5D9] dark:border-[#332D27] bg-[#FAF7F2]/70 dark:bg-[#26221E] p-3.5 space-y-2"
+                    style={{
+                      backgroundColor: 'var(--hearth-bg)',
+                      borderColor: 'var(--hearth-border)',
+                    }}
+                    className="rounded-2xl border p-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-[#3A322A] dark:text-[#F0EAE1]">
+                      <span className="font-medium">
                         {meta.emoji} {meta.shortLabel}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[#8C7F72]">
+                        <span style={{ color: 'var(--hearth-muted)' }}>
                           {entry.entry_date} · {entry.mood_score}/10
                         </span>
                         <button
@@ -344,7 +497,8 @@ export default function RecapView({
                           onClick={() => handleDelete(entry.id)}
                           disabled={deletingId === entry.id}
                           title="ลบบันทึกนี้"
-                          className="p-1 rounded-lg text-[#9C9083] hover:text-[#B91C1C] hover:bg-[#FEE2E2]/60 dark:hover:bg-[#3F1D1D] transition disabled:opacity-50"
+                          style={{ color: 'var(--hearth-muted)' }}
+                          className="p-1 rounded-lg hover:text-rose-500 hover:bg-rose-500/10 transition disabled:opacity-50"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -352,7 +506,10 @@ export default function RecapView({
                     </div>
 
                     {entry.content && (
-                      <p className="text-xs text-[#5C4E41] dark:text-[#D9CFC2] whitespace-pre-line leading-relaxed">
+                      <p
+                        style={{ color: 'var(--hearth-text)' }}
+                        className="text-xs opacity-90 whitespace-pre-line leading-relaxed"
+                      >
                         {entry.content}
                       </p>
                     )}
@@ -365,7 +522,8 @@ export default function RecapView({
                             href={img.image_url}
                             target="_blank"
                             rel="noreferrer"
-                            className="block overflow-hidden rounded-xl border border-[#E0D8CC] dark:border-[#3D362E]"
+                            style={{ borderColor: 'var(--hearth-border)' }}
+                            className="block overflow-hidden rounded-xl border"
                           >
                             <img
                               src={img.image_url}
@@ -382,7 +540,11 @@ export default function RecapView({
                         {entry.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[10px] text-[#7A6E62] dark:text-[#B5ABA0] bg-[#EFE9DF] dark:bg-[#1F1B18] px-2 py-0.5 rounded-full"
+                            style={{
+                              backgroundColor: 'var(--hearth-surface-soft)',
+                              color: 'var(--hearth-muted)',
+                            }}
+                            className="text-[10px] px-2 py-0.5 rounded-full"
                           >
                             {tag}
                           </span>
