@@ -6,6 +6,7 @@ import {
   Sun,
   Moon,
   Lock,
+  Calendar,
 } from 'lucide-react';
 import PinLock from './components/PinLock';
 import MoodCardExport from './components/MoodCardExport';
@@ -17,12 +18,16 @@ import { saveDiaryEntry } from './lib/diaryService';
 const PIN_STORAGE_KEY = 'hearth_pin_v1';
 const THEME_STORAGE_KEY = 'hearth_theme_v1';
 
+const getTodayISO = () => new Date().toISOString().split('T')[0];
+
 export default function App() {
   const [savedPin, setSavedPin] = useState(() =>
     localStorage.getItem(PIN_STORAGE_KEY)
   );
   const [unlocked, setUnlocked] = useState(false);
   const [activeMode, setActiveMode] = useState('quick');
+  const [selectedDate, setSelectedDate] = useState(getTodayISO);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [isDark, setIsDark] = useState(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     return saved === 'dark';
@@ -51,12 +56,19 @@ export default function App() {
     try {
       setIsSaving(true);
       setToast('');
-      const { entry } = await saveDiaryEntry(entryData);
+      const entryDate = entryData.entry_date || selectedDate;
+      const payload = {
+        ...entryData,
+        entry_date: entryDate,
+      };
+      const { entry } = await saveDiaryEntry(payload);
       setLastSavedEntry({
         ...entry,
+        entry_date: entry?.entry_date || entryDate,
         tags: entryData.tags || [],
       });
-      setToast('เก็บความรู้สึกไว้ใน Hearth เรียบร้อยแล้ว 🦄');
+      setRefreshKey((prev) => prev + 1);
+      setToast(`เก็บความรู้สึกของวันที่ ${entryDate} ไว้ใน Hearth เรียบร้อยแล้ว 🦄`);
     } catch (err) {
       setToast(err.message || 'บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง');
     } finally {
@@ -73,6 +85,8 @@ export default function App() {
       />
     );
   }
+
+  const todayISO = getTodayISO();
 
   return (
     <div
@@ -208,6 +222,50 @@ export default function App() {
           </button>
         </div>
 
+        {/* แถบเลือกวันที่สำหรับบันทึกย้อนหลัง / ดูย้อนหลัง */}
+        <div
+          style={{
+            backgroundColor: 'var(--hearth-surface)',
+            borderColor: 'var(--hearth-border)',
+          }}
+          className="rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2 text-sm">
+            <Calendar className="w-4 h-4" style={{ color: 'var(--hearth-accent)' }} />
+            <span className="font-medium">
+              {activeMode === 'recap' ? 'ดูบันทึกย้อนหลังของวันที่:' : 'วันที่ของบันทึก:'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <input
+              type="date"
+              value={selectedDate}
+              max={todayISO}
+              onChange={(e) => setSelectedDate(e.target.value || todayISO)}
+              style={{
+                backgroundColor: 'var(--hearth-surface-soft)',
+                borderColor: 'var(--hearth-border)',
+                color: 'var(--hearth-text)',
+              }}
+              className="rounded-xl border px-3 py-1.5 text-sm"
+            />
+            {selectedDate !== todayISO && (
+              <button
+                type="button"
+                onClick={() => setSelectedDate(todayISO)}
+                style={{
+                  borderColor: 'var(--hearth-border)',
+                  color: 'var(--hearth-accent)',
+                }}
+                className="px-2.5 py-1.5 rounded-xl border text-xs font-medium hover:opacity-80 transition"
+              >
+                วันนี้
+              </button>
+            )}
+          </div>
+        </div>
+
         {toast && activeMode !== 'recap' && (
           <div
             style={{
@@ -222,11 +280,23 @@ export default function App() {
         )}
 
         {activeMode === 'quick' ? (
-          <QuickCheckIn onSave={handleSaveEntry} isSaving={isSaving} />
+          <QuickCheckIn
+            selectedDate={selectedDate}
+            onSave={handleSaveEntry}
+            isSaving={isSaving}
+          />
         ) : activeMode === 'deep' ? (
-          <DeepJournal onSave={handleSaveEntry} isSaving={isSaving} />
+          <DeepJournal
+            selectedDate={selectedDate}
+            onSave={handleSaveEntry}
+            isSaving={isSaving}
+          />
         ) : (
-          <RecapView />
+          <RecapView
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+            refreshKey={refreshKey}
+          />
         )}
 
         {lastSavedEntry && activeMode !== 'recap' && (
