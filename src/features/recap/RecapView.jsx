@@ -1,24 +1,45 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, Hash, RefreshCw, Calendar, Sparkles } from 'lucide-react';
-import { fetchDiaryEntries } from '../../lib/diaryService';
+import {
+  BarChart3,
+  Hash,
+  RefreshCw,
+  Calendar,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import { fetchDiaryEntries, deleteDiaryEntry } from '../../lib/diaryService';
 import { MOOD_MAP, MOOD_OPTIONS } from '../../utils/moodConfig';
 
 const RANGE_OPTIONS = [
-  { days: 7, label: '7 วันล่าสุด' },
-  { days: 30, label: '30 วันล่าสุด' },
+  { id: '7', days: 7, label: '7 วันล่าสุด' },
+  { id: '30', days: 30, label: '30 วันล่าสุด' },
+  { id: 'date', days: 0, label: 'เฉพาะวันที่เลือก' },
 ];
 
-export default function RecapView() {
-  const [days, setDays] = useState(7);
+export default function RecapView({
+  selectedDate = null,
+  onSelectDate = null,
+  refreshKey = 0,
+}) {
+  const [rangeMode, setRangeMode] = useState('7');
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
 
-  const loadEntries = async (rangeDays) => {
+  const loadEntries = async (mode = rangeMode) => {
     try {
       setLoading(true);
       setError('');
-      const data = await fetchDiaryEntries(rangeDays);
+
+      let data = [];
+      if (mode === 'date' && selectedDate) {
+        data = await fetchDiaryEntries({ date: selectedDate });
+      } else {
+        const rangeDays = mode === '30' ? 30 : 7;
+        data = await fetchDiaryEntries({ days: rangeDays });
+      }
+
       setEntries(data);
     } catch (err) {
       setError(err.message || 'โหลดข้อมูลรีแคปไม่สำเร็จ');
@@ -28,8 +49,23 @@ export default function RecapView() {
   };
 
   useEffect(() => {
-    loadEntries(days);
-  }, [days]);
+    loadEntries(rangeMode);
+  }, [rangeMode, selectedDate, refreshKey]);
+
+  const handleDelete = async (entryId) => {
+    const confirmed = window.confirm('ต้องการลบบันทึกนี้ใช่ไหม?');
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(entryId);
+      await deleteDiaryEntry(entryId);
+      setEntries((prev) => prev.filter((item) => item.id !== entryId));
+    } catch (err) {
+      alert(err.message || 'ลบบันทึกไม่สำเร็จ');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   const stats = useMemo(() => {
     if (entries.length === 0) {
@@ -41,13 +77,11 @@ export default function RecapView() {
       };
     }
 
-    // 1. คะแนนพลังงานเฉลี่ย
     const avgScore = (
       entries.reduce((sum, e) => sum + (Number(e.mood_score) || 0), 0) /
       entries.length
     ).toFixed(1);
 
-    // 2. นับสัดส่วนอารมณ์
     const moodCounts = {};
     entries.forEach((e) => {
       const key = e.mood_key || 'indescribable';
@@ -66,7 +100,6 @@ export default function RecapView() {
       })
       .sort((a, b) => b.count - a.count);
 
-    // 3. นับแฮชแท็กที่เจอบ่อย
     const tagCounts = {};
     entries.forEach((e) => {
       if (Array.isArray(e.tags)) {
@@ -81,7 +114,6 @@ export default function RecapView() {
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
 
-    // 4. กราฟแท่งคะแนนพลังงานรายวัน (เรียงจากเก่าไปใหม่ สูงสุด 14 วันล่าสุด)
     const dailyMap = {};
     entries.forEach((e) => {
       if (!dailyMap[e.entry_date]) {
@@ -94,7 +126,7 @@ export default function RecapView() {
     const recentDaily = Object.entries(dailyMap)
       .map(([date, info]) => ({
         date,
-        shortDate: date.slice(5), // MM-DD
+        shortDate: date.slice(5),
         avg: Number((info.sum / info.count).toFixed(1)),
         meta: MOOD_MAP[info.moodKey] || MOOD_OPTIONS[0],
       }))
@@ -103,6 +135,11 @@ export default function RecapView() {
 
     return { avgScore, moodBreakdown, topTags, recentDaily };
   }, [entries]);
+
+  const emptyLabel =
+    rangeMode === 'date' && selectedDate
+      ? `ยังไม่มีบันทึกของวันที่ ${selectedDate}`
+      : `ยังไม่มีบันทึกในช่วง ${rangeMode === '30' ? 30 : 7} วันที่ผ่านมา`;
 
   return (
     <div className="space-y-5">
@@ -119,15 +156,15 @@ export default function RecapView() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex gap-1 p-1 rounded-xl bg-[#EFE9DF] dark:bg-[#2A2520]">
               {RANGE_OPTIONS.map((opt) => (
                 <button
-                  key={opt.days}
+                  key={opt.id}
                   type="button"
-                  onClick={() => setDays(opt.days)}
+                  onClick={() => setRangeMode(opt.id)}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition ${
-                    days === opt.days
+                    rangeMode === opt.id
                       ? 'bg-[#FFFDF9] dark:bg-[#171412] text-[#3A322A] dark:text-[#F0EAE1] shadow-sm'
                       : 'text-[#7A6E62] dark:text-[#A99F94]'
                   }`}
@@ -139,7 +176,7 @@ export default function RecapView() {
 
             <button
               type="button"
-              onClick={() => loadEntries(days)}
+              onClick={() => loadEntries(rangeMode)}
               title="รีเฟรชข้อมูล"
               className="p-2 rounded-xl border border-[#DDD5C7] dark:border-[#3A332C] bg-[#FAF7F2] dark:bg-[#26221E] text-[#6E5641] dark:text-[#E5D5C0] hover:border-[#C89B6E] transition"
             >
@@ -152,7 +189,7 @@ export default function RecapView() {
       {/* สถานะโหลด / ข้อผิดพลาด / ไม่มีข้อมูล */}
       {loading ? (
         <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-8 text-center text-sm text-[#8C7F72]">
-          กำลังรวบรวมความทรงจำช่วง {days} วันที่ผ่านมา...
+          กำลังรวบรวมความทรงจำ...
         </div>
       ) : error ? (
         <div className="rounded-3xl border border-[#F0CACA] bg-[#FEF2F2] p-5 text-sm text-[#991B1B]">
@@ -162,10 +199,10 @@ export default function RecapView() {
         <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-8 text-center space-y-2">
           <Sparkles className="w-6 h-6 text-[#C89B6E] mx-auto" />
           <p className="text-sm font-medium text-[#4A4036] dark:text-[#E8E2D9]">
-            ยังไม่มีบันทึกในช่วง {days} วันที่ผ่านมา
+            {emptyLabel}
           </p>
           <p className="text-xs text-[#8C7F72]">
-            ลองแวะไปเช็กอินความรู้สึกในแท็บ “จดไว” เพื่อเริ่มสร้างรีแคปของคุณ
+            ลองแวะไปเช็กอินความรู้สึกในแท็บ “จดไว” หรือ “เขียนยาว” เพื่อเริ่มสร้างรีแคปของคุณ
           </p>
         </div>
       ) : (
@@ -175,13 +212,15 @@ export default function RecapView() {
             <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-4 shadow-sm">
               <p className="text-xs text-[#8C7F72]">จำนวนครั้งที่บันทึก</p>
               <p className="text-2xl font-semibold text-[#3A322A] dark:text-[#F0EAE1] mt-1">
-                {entries.length} <span className="text-xs font-normal text-[#8C7F72]">ครั้ง</span>
+                {entries.length}{' '}
+                <span className="text-xs font-normal text-[#8C7F72]">ครั้ง</span>
               </p>
             </div>
             <div className="rounded-3xl border border-[#E6DFD3] dark:border-[#3A332C] bg-[#FFFDF9] dark:bg-[#1F1B18] p-4 shadow-sm">
               <p className="text-xs text-[#8C7F72]">พลังใจเฉลี่ย</p>
               <p className="text-2xl font-semibold text-[#C89B6E] mt-1">
-                {stats.avgScore} <span className="text-xs font-normal text-[#8C7F72]">/ 10</span>
+                {stats.avgScore}{' '}
+                <span className="text-xs font-normal text-[#8C7F72]">/ 10</span>
               </p>
             </div>
           </div>
@@ -224,10 +263,17 @@ export default function RecapView() {
               </h3>
               <div className="flex items-end gap-2 h-32 pt-2">
                 {stats.recentDaily.map((item) => (
-                  <div
+                  <button
                     key={item.date}
-                    className="flex-1 flex flex-col items-center gap-1 h-full justify-end"
-                    title={`${item.date}: ${item.avg}/10`}
+                    type="button"
+                    onClick={() => {
+                      if (onSelectDate) {
+                        onSelectDate(item.date);
+                        setRangeMode('date');
+                      }
+                    }}
+                    className="flex-1 flex flex-col items-center gap-1 h-full justify-end hover:opacity-80 transition"
+                    title={`กดเพื่อดูเฉพาะวันที่ ${item.date} (${item.avg}/10)`}
                   >
                     <span className="text-[10px] text-[#8C7F72]">{item.avg}</span>
                     <div
@@ -238,7 +284,7 @@ export default function RecapView() {
                       }}
                     />
                     <span className="text-[10px] text-[#9C9083]">{item.shortDate}</span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -276,24 +322,61 @@ export default function RecapView() {
             <div className="space-y-2.5">
               {entries.map((entry) => {
                 const meta = MOOD_MAP[entry.mood_key] || MOOD_OPTIONS[0];
+                const images = Array.isArray(entry.entry_images)
+                  ? entry.entry_images
+                  : [];
+
                 return (
                   <div
                     key={entry.id}
-                    className="rounded-2xl border border-[#ECE5D9] dark:border-[#332D27] bg-[#FAF7F2]/70 dark:bg-[#26221E] p-3.5 space-y-1.5"
+                    className="rounded-2xl border border-[#ECE5D9] dark:border-[#332D27] bg-[#FAF7F2]/70 dark:bg-[#26221E] p-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-medium text-[#3A322A] dark:text-[#F0EAE1]">
                         {meta.emoji} {meta.shortLabel}
                       </span>
-                      <span className="text-[#8C7F72]">
-                        {entry.entry_date} · {entry.mood_score}/10
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[#8C7F72]">
+                          {entry.entry_date} · {entry.mood_score}/10
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(entry.id)}
+                          disabled={deletingId === entry.id}
+                          title="ลบบันทึกนี้"
+                          className="p-1 rounded-lg text-[#9C9083] hover:text-[#B91C1C] hover:bg-[#FEE2E2]/60 dark:hover:bg-[#3F1D1D] transition disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
+
                     {entry.content && (
                       <p className="text-xs text-[#5C4E41] dark:text-[#D9CFC2] whitespace-pre-line leading-relaxed">
                         {entry.content}
                       </p>
                     )}
+
+                    {images.length > 0 && (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                        {images.map((img) => (
+                          <a
+                            key={img.id || img.storage_path}
+                            href={img.image_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block overflow-hidden rounded-xl border border-[#E0D8CC] dark:border-[#3D362E]"
+                          >
+                            <img
+                              src={img.image_url}
+                              alt={img.caption || 'รูปภาพประกอบบันทึก'}
+                              className="w-full h-24 object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+
                     {Array.isArray(entry.tags) && entry.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {entry.tags.map((tag) => (
