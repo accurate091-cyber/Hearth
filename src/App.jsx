@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Sparkles,
   Feather,
@@ -13,7 +13,13 @@ import MoodCardExport from './components/MoodCardExport';
 import QuickCheckIn from './features/journal/QuickCheckIn';
 import DeepJournal from './features/journal/DeepJournal';
 import RecapView from './features/recap/RecapView';
-import { saveDiaryEntry } from './lib/diaryService';
+import {
+  saveDiaryEntry,
+  fetchCustomMoods,
+  createCustomMood,
+  deleteCustomMood,
+} from './lib/diaryService';
+import { MOOD_OPTIONS, buildMoodMap } from './utils/moodConfig';
 
 const PIN_STORAGE_KEY = 'hearth_pin_v1';
 const THEME_STORAGE_KEY = 'hearth_theme_v1';
@@ -36,6 +42,9 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [lastSavedEntry, setLastSavedEntry] = useState(null);
 
+  // เก็บ Custom Moods ที่ดึงจาก Supabase
+  const [customMoods, setCustomMoods] = useState([]);
+
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -47,9 +56,46 @@ export default function App() {
     }
   }, [isDark]);
 
+  // โหลด Custom Moods เมื่อปลดล็อกแอป
+  useEffect(() => {
+    if (!unlocked) return;
+    fetchCustomMoods()
+      .then((rows) => setCustomMoods(rows))
+      .catch((err) => console.error('โหลดอารมณ์ที่เพิ่มเองไม่สำเร็จ:', err));
+  }, [unlocked]);
+
+  const allMoods = useMemo(
+    () => [...MOOD_OPTIONS, ...customMoods],
+    [customMoods]
+  );
+
+  const moodMap = useMemo(() => buildMoodMap(customMoods), [customMoods]);
+
   const handleSetPin = (pin) => {
     localStorage.setItem(PIN_STORAGE_KEY, pin);
     setSavedPin(pin);
+  };
+
+  const handleAddCustomMood = async (payload) => {
+    try {
+      const created = await createCustomMood(payload);
+      setCustomMoods((prev) => [...prev, created]);
+      setToast(`เพิ่มอารมณ์ "${created.emoji} ${created.shortLabel}" เรียบร้อยแล้ว ✨`);
+      return created;
+    } catch (err) {
+      setToast(err.message || 'เพิ่มอารมณ์ไม่สำเร็จ');
+      throw err;
+    }
+  };
+
+  const handleDeleteCustomMood = async (moodId) => {
+    try {
+      await deleteCustomMood(moodId);
+      setCustomMoods((prev) => prev.filter((m) => m.id !== moodId));
+      setToast('ลบอารมณ์ที่เพิ่มเองเรียบร้อยแล้ว');
+    } catch (err) {
+      setToast(err.message || 'ลบอารมณ์ไม่สำเร็จ');
+    }
   };
 
   const handleSaveEntry = async (entryData) => {
@@ -282,21 +328,29 @@ export default function App() {
         {activeMode === 'quick' ? (
           <QuickCheckIn
             selectedDate={selectedDate}
-  onSelectDate={setSelectedDate}
-  onSave={handleSaveEntry}
-  isSaving={isSaving}
+            onSelectDate={setSelectedDate}
+            onSave={handleSaveEntry}
+            isSaving={isSaving}
+            moodOptions={allMoods}
+            onAddMood={handleAddCustomMood}
+            onDeleteMood={handleDeleteCustomMood}
           />
         ) : activeMode === 'deep' ? (
           <DeepJournal
             selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
             onSave={handleSaveEntry}
             isSaving={isSaving}
+            moodOptions={allMoods}
+            onAddMood={handleAddCustomMood}
           />
         ) : (
           <RecapView
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
             refreshKey={refreshKey}
+            moodOptions={allMoods}
+            moodMap={moodMap}
           />
         )}
 
